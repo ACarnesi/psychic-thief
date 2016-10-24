@@ -5,9 +5,19 @@ using System.Collections.Generic;
 public class PlayerVisibility : MonoBehaviour {
 
 	public List<Light> lightList = new List<Light>();
-	public float playerVisibility;
+	public MainMenu mainMenu;
 
+	[SerializeField]private float playerVis;
 	private Vector3 locationLastFrame;
+
+
+	public float PlayerVis
+	{
+		get
+		{
+			return playerVis;
+		}
+	}
 
 	// Use this for initialization
 	void Start () {
@@ -16,17 +26,32 @@ public class PlayerVisibility : MonoBehaviour {
 	
 	// Update is called once per frame
 	void Update () {
-		playerVisibility = 0;
+
+		if(Input.GetKeyUp(KeyCode.Escape))
+		{
+			if(mainMenu.gameObject.activeSelf)
+			{
+				mainMenu.gameObject.SetActive(false);
+				Time.timeScale = 1;
+			}
+			else
+			{
+				mainMenu.gameObject.SetActive(true);
+				Time.timeScale = 0;
+			}
+		}
+
+		playerVis = 0;
 		float playerSpeed = Vector3.Distance (locationLastFrame, transform.position) / Time.deltaTime;
 		locationLastFrame = transform.position;
 		Debug.Log (playerSpeed);
 		foreach(Light l in lightList)
 		{
 			float playerDistance = Vector3.Distance (transform.position, l.transform.position);
-			playerVisibility += (l.range - playerDistance) * l.intensity;
+			playerVis += (l.range - playerDistance) * l.intensity;
 		}
 		if (playerSpeed != 0)
-			playerVisibility *= playerSpeed;
+			playerVis *= playerSpeed;
 	}
 
 	void OnTriggerEnter(Collider col)
