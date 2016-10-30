@@ -44,7 +44,7 @@ public class PlayerVisibility : MonoBehaviour {
 		playerVis = 0;
 		float playerSpeed = Vector3.Distance (locationLastFrame, transform.position) / Time.deltaTime;
 		locationLastFrame = transform.position;
-		Debug.Log (playerSpeed);
+//		Debug.Log (playerSpeed);
 		foreach(Light l in lightList)
 		{
 			float playerDistance = Vector3.Distance (transform.position, l.transform.position);

@@ -22,26 +22,29 @@ public class BasicEnemy : MonoBehaviour {
 		playerVis = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerVisibility>();
 		patrolIndex = 1;
 		currentWaypoint = patrolPath[patrolIndex];
-		waypointRot = Quaternion.FromToRotation(transform.forward, currentWaypoint - transform.position);
+		waypointRot = Quaternion.LookRotation(currentWaypoint);
+		waypointRot.x = 0;
+		waypointRot.z = 0;
 	}
 
 	void Update()
 	{
-		distToSeePlayer = playerVis.PlayerVis / 10;
+		Debug.Log(waypointRot.eulerAngles);
+		distToSeePlayer = playerVis.PlayerVis / 50;
 		float playerDist = Vector3.Distance(playerVis.transform.position, transform.position);
 		if(!alert)
 		{
-			Debug.Log("Dist to see Player" + distToSeePlayer.ToString());
-			Debug.Log("Player Dist: " + playerDist.ToString());
+//			Debug.Log("Dist to see Player" + distToSeePlayer.ToString());
+//			Debug.Log("Player Dist: " + playerDist.ToString());
 			if(playerDist < distToSeePlayer)
 			{
-				Debug.Log("player close enough");
+//				Debug.Log("player close enough");
 				Vector3 targetDir = playerVis.transform.position - transform.position;
 				float angle = Vector3.Angle(transform.position, targetDir);
 				if(angle < fieldOfView * .5f)
 				{
 					alert = true;
-					Debug.Log("Player has been seen");
+//					Debug.Log("Player has been seen");
 					//StartCoroutine("PursuePlayer");
 				}
 			}
@@ -64,20 +67,33 @@ public class BasicEnemy : MonoBehaviour {
 				//Keeps from going past array length. 
 				if(patrolIndex != patrolPath.Capacity){
 					currentWaypoint = patrolPath[patrolIndex];
-					waypointRot = Quaternion.FromToRotation(transform.forward, currentWaypoint - transform.position);
+					waypointRot = Quaternion.LookRotation(currentWaypoint);
+					waypointRot.x = 0;
+					waypointRot.z = 0;
 				}
 
 				//Resets to starting position of patrol.
 				else if(patrolIndex >= patrolPath.Capacity){
 					patrolIndex = 0;
 					currentWaypoint = patrolPath[patrolIndex];
-					waypointRot = Quaternion.FromToRotation(transform.forward, currentWaypoint - transform.position);
+					waypointRot = Quaternion.LookRotation(currentWaypoint);
+					waypointRot.x = 0;
+					waypointRot.z = 0;
 				}
 			}
 		}
 		else
 		{
 			Debug.Log("We are alert");
+		}
+	}
+
+	void OnDrawGizmos()
+	{
+		for(int i = 1; i < patrolPath.Capacity; i++)
+		{
+			Gizmos.color = Color.red;
+			Gizmos.DrawLine(patrolPath[i - 1], patrolPath[i]);
 		}
 	}
 }
