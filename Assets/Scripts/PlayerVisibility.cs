@@ -44,11 +44,30 @@ public class PlayerVisibility : MonoBehaviour {
 		playerVis = 0;
 		float playerSpeed = Vector3.Distance (locationLastFrame, transform.position) / Time.deltaTime;
 		locationLastFrame = transform.position;
-//		Debug.Log (playerSpeed);
 		foreach(Light l in lightList)
 		{
-			float playerDistance = Vector3.Distance (transform.position, l.transform.position);
-			playerVis += (l.range - playerDistance) * l.intensity;
+			Vector3 directionToBody, directionToHead;
+			directionToBody = transform.position - l.transform.position;
+			directionToHead = (new Vector3 (transform.position.x, transform.position.y + transform.localScale.y, transform.position.z) - l.transform.position);
+
+			RaycastHit hitInfo;
+			if(Physics.Raycast(l.transform.position, directionToBody, out hitInfo))
+			{
+				if(hitInfo.collider.tag == "Player")
+				{
+					float playerDistance = Vector3.Distance (transform.position, l.transform.position);
+					playerVis += (l.range - playerDistance) * l.intensity;
+				}
+
+				else if(Physics.Raycast(l.transform.position, directionToHead, out hitInfo))
+				{
+					if(hitInfo.collider.tag == "Player")
+					{
+						float playerDistance = Vector3.Distance (transform.position, l.transform.position);
+						playerVis += (l.range - playerDistance) * l.intensity;
+					}
+				}
+			}
 		}
 		if (playerSpeed != 0)
 			playerVis *= playerSpeed;

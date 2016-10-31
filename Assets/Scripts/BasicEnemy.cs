@@ -12,7 +12,7 @@ public class BasicEnemy : MonoBehaviour {
 
 	public bool alert;
 	public int patrolIndex;
-	private float distToSeePlayer;
+	public float distToSeePlayer;
 	private Vector3 lastPlayerPos;
 	private Vector3 currentWaypoint;
 	private Quaternion waypointRot;
@@ -20,7 +20,7 @@ public class BasicEnemy : MonoBehaviour {
 
 	void Start()
 	{
-		alert = false;
+		Alert = false;
 		playerVis = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerVisibility>();
 		patrolIndex = 1;
 		currentWaypoint = patrolPath[patrolIndex];
@@ -34,15 +34,16 @@ public class BasicEnemy : MonoBehaviour {
 	{
 		distToSeePlayer = playerVis.PlayerVis / 50;
 		float playerDist = Vector3.Distance(playerVis.transform.position, transform.position);
-		if(!alert)
+		if(!Alert)
 		{
 			if(playerDist < distToSeePlayer)
 			{
 				Vector3 targetDir = playerVis.transform.position - transform.position;
-				float angle = Vector3.Angle(transform.position, targetDir);
+			float angle = Vector3.Angle(transform.forward, targetDir);
+				Debug.Log (angle);
 				if(angle < fieldOfView * .5f)
 				{
-					alert = true;
+					Alert = true;
 				}
 			}
 
@@ -73,7 +74,6 @@ public class BasicEnemy : MonoBehaviour {
 
 				//Resets to starting position of patrol.
 				else if(patrolIndex >= patrolPath.Capacity){
-					Debug.Log ("Reset Patrol");
 					patrolIndex = 0;
 					currentWaypoint = patrolPath[patrolIndex];
 					Vector3 direction = currentWaypoint - transform.position;
@@ -86,6 +86,32 @@ public class BasicEnemy : MonoBehaviour {
 		else
 		{
 			Debug.Log("We are alert");
+		}
+	}
+
+	void OnCollisionEnter(Collision col)
+	{
+		if (col.collider.tag == "Player")
+		{
+			Alert = true;
+		}
+	}
+
+	public bool Alert
+	{
+		get{
+			return alert;
+		}
+		private set{
+			alert = value;
+			if(value == true)
+			{
+				
+			}
+			else
+			{
+				
+			}
 		}
 	}
 

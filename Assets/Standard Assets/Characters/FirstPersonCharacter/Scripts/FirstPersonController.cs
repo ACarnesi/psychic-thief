@@ -27,6 +27,8 @@ namespace UnityStandardAssets.Characters.FirstPerson
         [SerializeField] private AudioClip[] m_FootstepSounds;    // an array of footstep sounds that will be randomly selected from.
         [SerializeField] private AudioClip m_JumpSound;           // the sound played when character leaves the ground.
         [SerializeField] private AudioClip m_LandSound;           // the sound played when character touches back on ground.
+		public float crouchToProneTime; 
+
 
         private Camera m_Camera;
         private bool m_Jump;
@@ -41,10 +43,49 @@ namespace UnityStandardAssets.Characters.FirstPerson
         private float m_NextStep;
         private bool m_Jumping;
         private AudioSource m_AudioSource;
+		private float crouchToProne;
+		private float speedMod;
+		enum MoveState {Running, Walking, Crouched, Prone};
+
+		public MoveState PlayerMoveState
+		{
+			get
+			{
+				return 
+			}
+
+			set
+			{
+				PlayerMoveState = value;
+				if(value == MoveState.Prone)
+				{
+					transform.localScale = new Vector3 (1, .2f, 1);
+					speedMod = .25f;
+				}
+				else if(value == MoveState.Crouched)
+				{
+					transform.localScale == new Vector3 (1, .5f, 1);
+					speedMod = .5f;
+				}
+				else if(value == MoveState.Walking)
+				{
+					transform.localScale == new Vector3 (1, 1, 1);
+					speedMod = 1f;
+				}
+				else if(value == MoveState.Running)
+				{
+					transform.localScale = new Vector3 (1, 1, 1);
+					speedMod = 2f;
+				}
+			}
+		}
 
         // Use this for initialization
         private void Start()
         {
+			MoveState playerMoveState;
+			crouchToProne = crouchToProneTime;
+			playerMoveState = MoveState.Walking;
             m_CharacterController = GetComponent<CharacterController>();
             m_Camera = Camera.main;
             m_OriginalCameraPosition = m_Camera.transform.localPosition;
@@ -102,7 +143,7 @@ namespace UnityStandardAssets.Characters.FirstPerson
             // get a normal for the surface that is being touched to move along it
             RaycastHit hitInfo;
             Physics.SphereCast(transform.position, m_CharacterController.radius, Vector3.down, out hitInfo,
-                               m_CharacterController.height/2f, Physics.AllLayers, QueryTriggerInteraction.Ignore);
+				m_CharacterController.height/2f, Physics.AllLayers, QueryTriggerInteraction.Ignore);
             desiredMove = Vector3.ProjectOnPlane(desiredMove, hitInfo.normal).normalized;
 
             m_MoveDir.x = desiredMove.x*speed;
@@ -145,7 +186,7 @@ namespace UnityStandardAssets.Characters.FirstPerson
         {
             if (m_CharacterController.velocity.sqrMagnitude > 0 && (m_Input.x != 0 || m_Input.y != 0))
             {
-                m_StepCycle += (m_CharacterController.velocity.magnitude + (speed*(m_IsWalking ? 1f : m_RunstepLenghten)))*
+				m_StepCycle += (m_CharacterController.velocity.magnitude + (speed * speedMod))*
                              Time.fixedDeltaTime;
             }
 
@@ -211,11 +252,22 @@ namespace UnityStandardAssets.Characters.FirstPerson
 
 #if !MOBILE_INPUT
             // On standalone builds, walk/run speed is modified by a key press.
-            // keep track of whether or not the character is walking or running
-            m_IsWalking = !Input.GetKey(KeyCode.LeftShift);
+            // keep track of the player's movement state
+			if(Input.GetKey(KeyCode.LeftShift))
+			{
+				PlayerMoveState = MoveState.Running;
+			}
+			else if(Input.GetKey(KeyCode.C))
+			{
+				PlayerMoveState = MoveState.Crouched;
+				crouchProneBuffer -= 
+			}
+			else if(Input.GetKeyUp(KeyCode.C))
+			{
+				if()
+				PlayerMoveState = MoveState.Crouched;
+			}
 #endif
-            // set the desired speed to be walking or running
-            speed = m_IsWalking ? m_WalkSpeed : m_RunSpeed;
             m_Input = new Vector2(horizontal, vertical);
 
             // normalize input if it exceeds 1 in combined length:
