@@ -13,6 +13,7 @@ namespace UnityStandardAssets.Characters.FirstPerson
         [SerializeField] private bool m_IsWalking;
         [SerializeField] private float m_WalkSpeed;
         [SerializeField] private float m_RunSpeed;
+		[SerializeField] float crouchToProneTime; 
         [SerializeField] [Range(0f, 1f)] private float m_RunstepLenghten;
         [SerializeField] private float m_JumpSpeed;
         [SerializeField] private float m_StickToGroundForce;
@@ -27,7 +28,7 @@ namespace UnityStandardAssets.Characters.FirstPerson
         [SerializeField] private AudioClip[] m_FootstepSounds;    // an array of footstep sounds that will be randomly selected from.
         [SerializeField] private AudioClip m_JumpSound;           // the sound played when character leaves the ground.
         [SerializeField] private AudioClip m_LandSound;           // the sound played when character touches back on ground.
-		public float crouchToProneTime; 
+		public enum MoveState {Running, Walking, Crouched, Prone};
 
 
         private Camera m_Camera;
@@ -43,20 +44,20 @@ namespace UnityStandardAssets.Characters.FirstPerson
         private float m_NextStep;
         private bool m_Jumping;
         private AudioSource m_AudioSource;
-		private float crouchToProne;
+		[SerializeField]private float crouchToProne;
 		private float speedMod;
-		enum MoveState {Running, Walking, Crouched, Prone};
+		[SerializeField]private MoveState playerMoveState;
 
 		public MoveState PlayerMoveState
 		{
 			get
 			{
-				return 
+				return playerMoveState;
 			}
 
 			set
 			{
-				PlayerMoveState = value;
+				playerMoveState = value;
 				if(value == MoveState.Prone)
 				{
 					transform.localScale = new Vector3 (1, .2f, 1);
@@ -64,12 +65,12 @@ namespace UnityStandardAssets.Characters.FirstPerson
 				}
 				else if(value == MoveState.Crouched)
 				{
-					transform.localScale == new Vector3 (1, .5f, 1);
+					transform.localScale = new Vector3 (1, .5f, 1);
 					speedMod = .5f;
 				}
 				else if(value == MoveState.Walking)
 				{
-					transform.localScale == new Vector3 (1, 1, 1);
+					transform.localScale = new Vector3 (1, 1, 1);
 					speedMod = 1f;
 				}
 				else if(value == MoveState.Running)
@@ -83,9 +84,9 @@ namespace UnityStandardAssets.Characters.FirstPerson
         // Use this for initialization
         private void Start()
         {
-			MoveState playerMoveState;
 			crouchToProne = crouchToProneTime;
 			playerMoveState = MoveState.Walking;
+			speedMod = 1;
             m_CharacterController = GetComponent<CharacterController>();
             m_Camera = Camera.main;
             m_OriginalCameraPosition = m_Camera.transform.localPosition;
@@ -146,8 +147,8 @@ namespace UnityStandardAssets.Characters.FirstPerson
 				m_CharacterController.height/2f, Physics.AllLayers, QueryTriggerInteraction.Ignore);
             desiredMove = Vector3.ProjectOnPlane(desiredMove, hitInfo.normal).normalized;
 
-            m_MoveDir.x = desiredMove.x*speed;
-            m_MoveDir.z = desiredMove.z*speed;
+			m_MoveDir.x = desiredMove.x*speed*speedMod;
+            m_MoveDir.z = desiredMove.z*speed*speedMod;
 
 
             if (m_CharacterController.isGrounded)
@@ -257,17 +258,28 @@ namespace UnityStandardAssets.Characters.FirstPerson
 			{
 				PlayerMoveState = MoveState.Running;
 			}
+			else if(Input.GetKeyUp(KeyCode.LeftShift))
+				PlayerMoveState = MoveState.Walking;
 			else if(Input.GetKey(KeyCode.C))
 			{
-				PlayerMoveState = MoveState.Crouched;
-				crouchProneBuffer -= 
+				if(crouchToProne > 0)
+					crouchToProne -= Time.deltaTime;
+				else
+					PlayerMoveState = MoveState.Prone;
 			}
 			else if(Input.GetKeyUp(KeyCode.C))
 			{
-				if()
-				PlayerMoveState = MoveState.Crouched;
+				if(crouchToProne > 0)
+				{
+					if (PlayerMoveState == MoveState.Walking)
+						PlayerMoveState = MoveState.Crouched;
+					else
+						PlayerMoveState = MoveState.Walking;
+				}
+				crouchToProne = crouchToProneTime;
 			}
 #endif
+			speed = m_IsWalking ? m_WalkSpeed : m_RunSpeed;
             m_Input = new Vector2(horizontal, vertical);
 
             // normalize input if it exceeds 1 in combined length:
@@ -294,6 +306,11 @@ namespace UnityStandardAssets.Characters.FirstPerson
 
         private void OnControllerColliderHit(ControllerColliderHit hit)
         {
+			if (hit.collider.tag == "Enemy")
+			{
+				UnityEngine.SceneManagement.SceneManager.LoadScene("StartMenu");
+			}
+
             Rigidbody body = hit.collider.attachedRigidbody;
             //dont move the rigidbody if the character is on top of it
             if (m_CollisionFlags == CollisionFlags.Below)

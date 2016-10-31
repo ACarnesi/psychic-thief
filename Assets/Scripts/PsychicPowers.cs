@@ -2,6 +2,6 @@
 using System.Collections;
 
 public class PsychicPowers : MonoBehaviour {
-	private int hallucinateLevel, privatePercepLevel, activePercepLevel;
+	private int hallucinateLevel, passivePercepLevel, activePercepLevel;
 
 }

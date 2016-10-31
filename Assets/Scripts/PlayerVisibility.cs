@@ -17,6 +17,10 @@ public class PlayerVisibility : MonoBehaviour {
 		{
 			return playerVis;
 		}
+		private set
+		{
+			playerVis = value;
+		}
 	}
 
 	// Use this for initialization
@@ -41,7 +45,7 @@ public class PlayerVisibility : MonoBehaviour {
 			}
 		}
 
-		playerVis = 0;
+		PlayerVis = 0;
 		float playerSpeed = Vector3.Distance (locationLastFrame, transform.position) / Time.deltaTime;
 		locationLastFrame = transform.position;
 		foreach(Light l in lightList)
@@ -55,8 +59,8 @@ public class PlayerVisibility : MonoBehaviour {
 			{
 				if(hitInfo.collider.tag == "Player")
 				{
-					float playerDistance = Vector3.Distance (transform.position, l.transform.position);
-					playerVis += (l.range - playerDistance) * l.intensity;
+						float playerDistance = Vector3.Distance (transform.position, l.transform.position);
+						PlayerVis += (l.range - playerDistance) * l.intensity;
 				}
 
 				else if(Physics.Raycast(l.transform.position, directionToHead, out hitInfo))
@@ -64,13 +68,15 @@ public class PlayerVisibility : MonoBehaviour {
 					if(hitInfo.collider.tag == "Player")
 					{
 						float playerDistance = Vector3.Distance (transform.position, l.transform.position);
-						playerVis += (l.range - playerDistance) * l.intensity;
+						PlayerVis += (l.range - playerDistance) * l.intensity;
 					}
 				}
 			}
 		}
 		if (playerSpeed != 0)
-			playerVis *= playerSpeed;
+			PlayerVis *= (playerSpeed * .5f);
+		if(PlayerVis > 255)
+			PlayerVis = 255;
 	}
 
 	void OnTriggerEnter(Collider col)
