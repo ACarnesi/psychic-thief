@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 using UnityStandardAssets.CrossPlatformInput;
 using UnityStandardAssets.Utility;
@@ -47,6 +48,7 @@ namespace UnityStandardAssets.Characters.FirstPerson
 		[SerializeField]private float crouchToProne;
 		private float speedMod;
 		[SerializeField]private MoveState playerMoveState;
+		private bool changingMoveState;
 
 		public MoveState PlayerMoveState
 		{
@@ -60,6 +62,11 @@ namespace UnityStandardAssets.Characters.FirstPerson
 				playerMoveState = value;
 				if(value == MoveState.Prone)
 				{
+					if(changingMoveState)
+					{
+						StopCoroutine ("AdjustMoveState");
+						StartCoroutine ("AdjustMoveState", .2f);
+					}
 					transform.localScale = new Vector3 (1, .2f, 1);
 					speedMod = .25f;
 				}
@@ -125,6 +132,17 @@ namespace UnityStandardAssets.Characters.FirstPerson
             m_PreviouslyGrounded = m_CharacterController.isGrounded;
         }
 
+		IEnumerator AdjustMoveState(float height)
+		{
+			changingMoveState = true;
+			while(transform.localScale.y != height)
+			{
+				Vector3 newHeight = Vector3.MoveTowards(transform.localScale, new Vector3 (1, height, 1), Time.deltaTime);
+				transform.localScale = newHeight;
+				yield return null;
+			}
+			yield break;
+		}
 
         private void PlayLandingSound()
         {
