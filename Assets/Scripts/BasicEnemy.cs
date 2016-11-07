@@ -9,88 +9,92 @@ public class BasicEnemy : MonoBehaviour {
 	public float speed;
 	public bool activelyDampened;
 	public Image alertImage;
-	public Sprite alertSprite, suspiciousSprite;
-	public float alertTime, suspiciousTime;
-	public bool alert;
+	public Sprite searchSprite, alertSprite;
+	public float searchTime;
 	public int patrolIndex;
 	public float distToSeePlayer;
 
-	private Vector3 lastPlayerPos;
-	private Vector3 currentWaypoint;
-	private Quaternion waypointRot;
+	private Renderer rend;
+	private bool playerVisible;
+	private float timeSearched;
+	[SerializeField]private Vector3 lastPlayerPos, searchDir;
 	private PlayerVisibility playerVis; 
 	private NavMeshAgent navAgent;
+	[SerializeField]private EnemyBehaviour enemyBehaviour;
 
-	public enum EnemyBehavior{
+	public bool ActivelyDampened{
+		get{
+			return activelyDampened;
+		}
+		set
+		{
+			activelyDampened = value;
+			if(value == true)
+			{
+				rend.material.color = Color.blue;
+			}
+			else
+				rend.material.color = Color.red;
+		}
+	}
+
+	public enum EnemyBehaviour{
 		OnDuty,
 		OnSearch,
 		OnPursuit
 	};
 
-	public bool Alert
-	{
-		get{
-			return alert;
-		}
-		private set{
-			alert = value;
-			if(value == true)
-			{
-				currentWaypoint = playerVis.transform.position;
-				alertImage.enabled = true;
-			}
-			else
-			{
-				alertImage.enabled = false;
-			}
-		}
-	}
-
 	void Start()
 	{
-		Alert = false;
+		alertImage.enabled = false;
+		rend = GetComponent<Renderer>();
+		rend.material.color = Color.red;
 		playerVis = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerVisibility>();
 		patrolIndex = 1;
-		if(patrolPath.Capacity > 1)
-			currentWaypoint = patrolPath[patrolIndex];
+		searchDir = Vector3.zero;
+		timeSearched = 0;
+		enemyBehaviour = EnemyBehaviour.OnDuty;
 		navAgent = GetComponent<NavMeshAgent>();
 	}
 
 	void Update()
 	{
-		distToSeePlayer = playerVis.PlayerVis / 10;
-		float playerDist = Vector3.Distance(playerVis.transform.position, transform.position);
-		if(!Alert)
+		playerVisible = false;
+		if(!activelyDampened)
+			distToSeePlayer = playerVis.PlayerVis / 10;
+		else
 		{
-			//Check for player
-			if(playerDist < distToSeePlayer)
+			distToSeePlayer = playerVis.PlayerVis / 100;
+		}
+		float playerDist = Vector3.Distance(playerVis.transform.position, transform.position);
+		//Check for player
+		if(playerDist < distToSeePlayer)
+		{
+			Vector3 targetDir = playerVis.transform.position - transform.position;
+			float angle = Vector3.Angle(transform.forward, targetDir);
+			if(angle < fieldOfView * .5f)
 			{
-				Vector3 targetDir = playerVis.transform.position - transform.position;
-				float angle = Vector3.Angle(transform.forward, targetDir);
-				if(angle < fieldOfView * .5f)
+				RaycastHit hitInfo;
+				if(Physics.Raycast(transform.position, targetDir, out hitInfo))
 				{
-					RaycastHit hitInfo;
-					if(Physics.Raycast(transform.position, targetDir, out hitInfo))
+					if(hitInfo.transform.tag == "Player")
 					{
-						if(hitInfo.transform.tag == "Player")
-						{
-							Alert = true;
-							lastPlayerPos = playerVis.transform.position;
-						}
+						playerVisible = true;
+						lastPlayerPos = playerVis.transform.position;
+						enemyBehaviour = EnemyBehaviour.OnPursuit;
 					}
 				}
 			}
-
-			//Continue Patrol/Guard Duty
-			if(patrolPath.Capacity != 0)
-				OnPatrol();
-
 		}
-		//Pursue Player
-		else
-		{
-			navAgent.SetDestination(playerVis.transform.position);
-		}
+
+		if(enemyBehaviour == EnemyBehaviour.OnDuty)
+			OnDuty();
+
+		else if(enemyBehaviour == EnemyBehaviour.OnSearch)
+			OnSearch();
+		
+		else if(enemyBehaviour == EnemyBehaviour.OnPursuit)
+			OnPursuit();
 	}
 
 	private void OnCollisionEnter(Collision col)
@@ -98,7 +102,6 @@ public class BasicEnemy : MonoBehaviour {
 		Debug.Log("WeHit THE PLAYER");
 		if (col.collider.tag == "Player")
 		{
-			Alert = true;
 			UnityEngine.SceneManagement.SceneManager.LoadScene("StartMenu");
 		}
 	}
@@ -112,9 +115,8 @@ public class BasicEnemy : MonoBehaviour {
 		}
 	}
 
-
-	//Keeps an enemy on a pre-defined patrol path.
-	private void OnPatrol(){
+	void OnDuty()
+	{
 		//Go to next Destination
 		navAgent.SetDestination(patrolPath[patrolIndex]);
 
@@ -132,6 +134,73 @@ public class BasicEnemy : MonoBehaviour {
 				navAgent.SetDestination(patrolPath[patrolIndex]);
 			}
 		}
+	}
+
+	void OnSearch()
+	{
+		alertImage.sprite = searchSprite;
+		alertImage.enabled = true;
+		if(timeSearched < searchTime)
+		{
+			timeSearched += Time.deltaTime;
+			//pick random direction and move in that direction. Repeat once you you finish moving. 
+			if(searchDir == Vector3.zero)
+			{
+				searchDir = (new Vector3(transform.position.x + Random.Range(-1,1), transform.position.y, transform.position.z +  Random.Range(-1,1)) - transform.position).normalized;
+				Ray r = new Ray(transform.position, searchDir);
+				RaycastHit hitInfo;
+				if(Physics.Raycast(r, out hitInfo))
+				{
+					navAgent.SetDestination(hitInfo.point);
+				}
+			}
+			else if(transform.position.x == navAgent.destination.x && transform.position.z == navAgent.destination.z)
+			{
+				searchDir = (new Vector3(transform.position.x + Random.Range(-1,1), transform.position.y, transform.position.z +  Random.Range(-1,1)) - transform.position).normalized;
+				Ray r = new Ray(transform.position, searchDir);
+				RaycastHit hitInfo;
+				if(Physics.Raycast(r, out hitInfo))
+				{
+					navAgent.SetDestination(hitInfo.point - searchDir*2);
+				}
+			}
+		}
+		else
+		{
+			timeSearched = 0;
+			searchDir = Vector3.zero;
+			alertImage.enabled = false;
+			enemyBehaviour = EnemyBehaviour.OnDuty;
+		}
+	}
+
+	void OnPursuit()
+	{
+		alertImage.sprite = alertSprite;
+		alertImage.enabled = true;
+		if(playerVisible)
+			navAgent.SetDestination(playerVis.transform.position);
+		else
+		{
+			if(transform.position.x != lastPlayerPos.x && transform.position.z != lastPlayerPos.z)
+			{
+				navAgent.SetDestination(lastPlayerPos);
+			}
+			else
+			{
+				enemyBehaviour = EnemyBehaviour.OnSearch;
+				alertImage.enabled = false;
+			}
+		}
+	}
+
+	public void Investigate(Vector3 point)
+	{
+		enemyBehaviour = EnemyBehaviour.OnSearch;
+		searchDir = (new Vector3(point.x, transform.position.y, point.z) - transform.position).normalized;
+
+		navAgent.SetDestination(point - searchDir*2);
+
 	}
 }
 
