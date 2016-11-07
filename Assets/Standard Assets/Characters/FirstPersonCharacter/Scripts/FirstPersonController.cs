@@ -45,10 +45,11 @@ namespace UnityStandardAssets.Characters.FirstPerson
         private float m_NextStep;
         private bool m_Jumping;
         private AudioSource m_AudioSource;
-		[SerializeField]private float crouchToProne;
+		private float crouchToProne;
 		private float speedMod;
-		[SerializeField]private MoveState playerMoveState;
+		private MoveState playerMoveState;
 		private bool changingMoveState;
+		private Transform pivot;
 
 		public MoveState PlayerMoveState
 		{
@@ -67,22 +68,41 @@ namespace UnityStandardAssets.Characters.FirstPerson
 						StopCoroutine ("AdjustMoveState");
 						StartCoroutine ("AdjustMoveState", .2f);
 					}
-					transform.localScale = new Vector3 (1, .2f, 1);
+					else
+						StartCoroutine ("AdjustMoveState", .2f);
 					speedMod = .25f;
 				}
 				else if(value == MoveState.Crouched)
 				{
-					transform.localScale = new Vector3 (1, .5f, 1);
+					if(changingMoveState)
+					{
+						StopCoroutine ("AdjustMoveState");
+						StartCoroutine ("AdjustMoveState", .5f);
+					}
+					else
+						StartCoroutine ("AdjustMoveState", .5f);
 					speedMod = .5f;
 				}
 				else if(value == MoveState.Walking)
 				{
-					transform.localScale = new Vector3 (1, 1, 1);
+					if(changingMoveState)
+					{
+						StopCoroutine ("AdjustMoveState");
+						StartCoroutine ("AdjustMoveState", 1f);
+					}
+					else
+						StartCoroutine ("AdjustMoveState", 1f);
 					speedMod = 1f;
 				}
 				else if(value == MoveState.Running)
 				{
-					transform.localScale = new Vector3 (1, 1, 1);
+					if(changingMoveState)
+					{
+						StopCoroutine ("AdjustMoveState");
+						StartCoroutine ("AdjustMoveState", 1f);
+					}
+					else
+						StartCoroutine ("AdjustMoveState", 1f);
 					speedMod = 2f;
 				}
 			}
@@ -104,6 +124,7 @@ namespace UnityStandardAssets.Characters.FirstPerson
             m_Jumping = false;
             m_AudioSource = GetComponent<AudioSource>();
 			m_MouseLook.Init(transform , m_Camera.transform);
+			pivot = GameObject.FindGameObjectWithTag ("Pivot").GetComponent<Transform> ();
         }
 
 
@@ -135,12 +156,13 @@ namespace UnityStandardAssets.Characters.FirstPerson
 		IEnumerator AdjustMoveState(float height)
 		{
 			changingMoveState = true;
-			while(transform.localScale.y != height)
+			while(pivot.localScale.y != height)
 			{
-				Vector3 newHeight = Vector3.MoveTowards(transform.localScale, new Vector3 (1, height, 1), Time.deltaTime);
-				transform.localScale = newHeight;
+				Vector3 newHeight = Vector3.MoveTowards(pivot.localScale, new Vector3 (1, height, 1), Time.deltaTime);
+				pivot.localScale = newHeight;
 				yield return null;
 			}
+			changingMoveState = false;
 			yield break;
 		}
 
