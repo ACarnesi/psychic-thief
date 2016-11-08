@@ -118,20 +118,23 @@ public class BasicEnemy : MonoBehaviour {
 	void OnDuty()
 	{
 		//Go to next Destination
-		navAgent.SetDestination(patrolPath[patrolIndex]);
-
-		//If reached next Destination, start moving to the next destination. 
-		if(transform.position.x == patrolPath[patrolIndex].x && transform.position.z == patrolPath[patrolIndex].z){
-			patrolIndex++;
-			//Keeps from going past array length. 
-			if(patrolIndex != patrolPath.Capacity){
-				navAgent.SetDestination(patrolPath[patrolIndex]);
-			}
-
-			//Resets to starting position of patrol.
-			else if(patrolIndex >= patrolPath.Capacity){
-				patrolIndex = 0;
-				navAgent.SetDestination(patrolPath[patrolIndex]);
+		if(patrolPath.Capacity > 0)
+		{
+			navAgent.SetDestination(patrolPath[patrolIndex]);
+			
+			//If reached next Destination, start moving to the next destination. 
+			if(transform.position.x == patrolPath[patrolIndex].x && transform.position.z == patrolPath[patrolIndex].z){
+				patrolIndex++;
+				//Keeps from going past array length. 
+				if(patrolIndex != patrolPath.Capacity){
+					navAgent.SetDestination(patrolPath[patrolIndex]);
+				}
+				
+				//Resets to starting position of patrol.
+				else if(patrolIndex >= patrolPath.Capacity){
+					patrolIndex = 0;
+					navAgent.SetDestination(patrolPath[patrolIndex]);
+				}
 			}
 		}
 	}
