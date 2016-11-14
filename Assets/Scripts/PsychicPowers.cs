@@ -65,7 +65,7 @@ public class PsychicPowers : MonoBehaviour {
 			RaycastHit hitInfo;
 			if(Physics.Raycast(r, out hitInfo))
 			{
-				Collider[] cols = Physics.OverlapSphere(hitInfo.point, 50, enemyMask);
+				Collider[] cols = Physics.OverlapSphere(hitInfo.point, 10, enemyMask);
 				foreach(Collider c in cols)
 				{
 					BasicEnemy enemy = c.GetComponent<BasicEnemy>();

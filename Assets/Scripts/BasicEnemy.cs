@@ -10,14 +10,13 @@ public class BasicEnemy : MonoBehaviour {
 	public bool activelyDampened;
 	public Image alertImage;
 	public Sprite searchSprite, alertSprite;
-	public float searchTime;
+	public float searchTime, chaseTime;
 	public int patrolIndex;
 	public float distToSeePlayer;
 
 	private Renderer rend;
-	private bool playerVisible;
-	private float timeSearched;
-	[SerializeField]private Vector3 lastPlayerPos, searchDir;
+	private float timeSearched, timeChased;
+	[SerializeField]private Vector3 lastPlayerPos, searchDir, startPos, startRot;
 	private PlayerVisibility playerVis; 
 	private NavMeshAgent navAgent;
 	[SerializeField]private EnemyBehaviour enemyBehaviour;
@@ -54,7 +53,10 @@ public class BasicEnemy : MonoBehaviour {
 		patrolIndex = 1;
 		searchDir = Vector3.zero;
 		timeSearched = 0;
+		timeChased = 0;
 		enemyBehaviour = EnemyBehaviour.OnDuty;
+		startPos = transform.position;
+		startRot = transform.rotation.eulerAngles;
 		navAgent = GetComponent<NavMeshAgent>();
 		visionVisualizer = GetComponentInChildren<ParticleSystem>();
 		visionVisualizer.startLifetime = 0;
@@ -63,7 +65,6 @@ public class BasicEnemy : MonoBehaviour {
 
 	void Update()
 	{
-		playerVisible = false;
 		if(!activelyDampened)
 			distToSeePlayer = playerVis.PlayerVis / 10;
 		else
@@ -84,7 +85,7 @@ public class BasicEnemy : MonoBehaviour {
 				{
 					if(hitInfo.transform.tag == "Player")
 					{
-						playerVisible = true;
+						timeChased = 0;
 						lastPlayerPos = playerVis.transform.position;
 						enemyBehaviour = EnemyBehaviour.OnPursuit;
 					}
@@ -142,6 +143,20 @@ public class BasicEnemy : MonoBehaviour {
 				}
 			}
 		}
+		else
+		{
+			if(transform.position.x != startPos.x && transform.position.z != startPos.z)
+			{
+				navAgent.SetDestination(startPos);
+			}
+			else
+			{
+				if(transform.rotation != Quaternion.Euler(startRot))
+				{
+					transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.Euler(startRot), 60 * Time.deltaTime);
+				}
+			}
+		}
 	}
 
 	void OnSearch()
@@ -186,8 +201,12 @@ public class BasicEnemy : MonoBehaviour {
 	{
 		alertImage.sprite = alertSprite;
 		alertImage.enabled = true;
-		if(playerVisible)
+		if(timeChased < chaseTime)
+		{
+			timeChased += Time.deltaTime;
 			navAgent.SetDestination(playerVis.transform.position);
+			lastPlayerPos = playerVis.transform.position;
+		}
 		else
 		{
 			if(transform.position.x != lastPlayerPos.x && transform.position.z != lastPlayerPos.z)
@@ -196,19 +215,28 @@ public class BasicEnemy : MonoBehaviour {
 			}
 			else
 			{
-				enemyBehaviour = EnemyBehaviour.OnSearch;
+				timeChased = 0;
 				alertImage.enabled = false;
+				enemyBehaviour = EnemyBehaviour.OnSearch;
 			}
 		}
 	}
 
 	public void Investigate(Vector3 point)
 	{
-		enemyBehaviour = EnemyBehaviour.OnSearch;
-		searchDir = (new Vector3(point.x, transform.position.y, point.z) - transform.position).normalized;
+		if(enemyBehaviour != EnemyBehaviour.OnPursuit)
+		{
+			enemyBehaviour = EnemyBehaviour.OnSearch;
+			searchDir = (new Vector3(point.x, transform.position.y, point.z) - transform.position).normalized;
+			
+			navAgent.SetDestination(point - searchDir*2);
+		}
+	}
 
-		navAgent.SetDestination(point - searchDir*2);
-
+	public void Alert()
+	{
+		lastPlayerPos = playerVis.transform.position;
+		enemyBehaviour = EnemyBehaviour.OnPursuit;
 	}
 }
 
