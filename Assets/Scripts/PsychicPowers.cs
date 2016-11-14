@@ -1,5 +1,6 @@
 ﻿using UnityEngine;
 using System.Collections;
+using System.Collections.Generic;
 
 public class PsychicPowers : MonoBehaviour {
 	int hallucinateLevel, passivePercepLevel, activePercepLevel;
@@ -7,10 +8,22 @@ public class PsychicPowers : MonoBehaviour {
 	[SerializeField]LayerMask enemyMask;
 	Vector3 screenCenter;
 	Camera cam;
+	[SerializeField]List<ParticleSystem> visionFieldList = new List<ParticleSystem>();
+	[SerializeField]bool visionSight;
 
 	void Start()
 	{
 		cam = GetComponentInChildren<Camera>();
+		visionSight = false;
+		foreach(GameObject g in GameObject.FindGameObjectsWithTag ("VisionParticles"))
+		{
+			visionFieldList.Add(g.GetComponent<ParticleSystem>());
+		}
+		foreach(ParticleSystem pS in visionFieldList)
+		{
+			pS.Stop ();
+			pS.Clear ();
+		}
 	}
 
 	void Update()
@@ -57,6 +70,23 @@ public class PsychicPowers : MonoBehaviour {
 				{
 					BasicEnemy enemy = c.GetComponent<BasicEnemy>();
 					enemy.Investigate(hitInfo.point);
+				}
+			}
+		}
+
+		if(Input.GetKeyDown(KeyCode.Q))
+		{
+			visionSight = !visionSight;
+			foreach(ParticleSystem pS in visionFieldList)
+			{
+				if (visionSight)
+				{
+					pS.Play ();
+				}
+				else
+				{
+					pS.Stop();
+					pS.Clear ();
 				}
 			}
 		}

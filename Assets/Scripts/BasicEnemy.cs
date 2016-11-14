@@ -21,6 +21,7 @@ public class BasicEnemy : MonoBehaviour {
 	private PlayerVisibility playerVis; 
 	private NavMeshAgent navAgent;
 	[SerializeField]private EnemyBehaviour enemyBehaviour;
+	private ParticleSystem visionVisualizer;
 
 	public bool ActivelyDampened{
 		get{
@@ -55,6 +56,9 @@ public class BasicEnemy : MonoBehaviour {
 		timeSearched = 0;
 		enemyBehaviour = EnemyBehaviour.OnDuty;
 		navAgent = GetComponent<NavMeshAgent>();
+		visionVisualizer = GetComponentInChildren<ParticleSystem>();
+		visionVisualizer.startLifetime = 0;
+		visionVisualizer.Clear ();
 	}
 
 	void Update()
@@ -66,6 +70,7 @@ public class BasicEnemy : MonoBehaviour {
 		{
 			distToSeePlayer = playerVis.PlayerVis / 100;
 		}
+		visionVisualizer.startLifetime = distToSeePlayer/5;
 		float playerDist = Vector3.Distance(playerVis.transform.position, transform.position);
 		//Check for player
 		if(playerDist < distToSeePlayer)
