@@ -13,12 +13,14 @@ public class PlayerInventory : MonoBehaviour {
 
 	void Update()
 	{
-		Ray r = new Ray(cam.transform.position, cam.transform.forward);
+		Ray r = new Ray(cam.transform.position, cam.transform.forward*100);
 		RaycastHit hitInfo;
-		Physics.Raycast(r, out hitInfo);
-		if(Input.GetKey(KeyCode.E))
+		Physics.Raycast(cam.transform.position, cam.transform.forward, out hitInfo);
+		if(Input.GetKeyDown(KeyCode.E))
 		{
 			Debug.Log("We pressed E");
+			Debug.DrawRay(cam.transform.position, cam.transform.forward*100, Color.red, 5.0f);
+			Debug.Log(hitInfo.collider.gameObject);
 			if(hitInfo.collider.tag == "Item")
 			{
 				AddItem(hitInfo.collider.GetComponent<Item>());

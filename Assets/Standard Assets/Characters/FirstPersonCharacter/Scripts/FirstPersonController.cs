@@ -160,13 +160,13 @@ namespace UnityStandardAssets.Characters.FirstPerson
 			while(pivot.localScale.y != height)
 			{
 				Vector3 newHeight = Vector3.MoveTowards(pivot.localScale, new Vector3 (1, height, 1), Time.deltaTime);
-				if(newHeight.y < m_CharacterController.radius)
-				{
-					float positionDelta = (pivot.localScale.y - newHeight.y)/2;
-					pivot.localScale = newHeight;
-					pivot.position += Vector3.up * positionDelta;
-				}
-				else
+//				if(newHeight.y < m_CharacterController.radius)
+//				{
+//					float positionDelta = (pivot.localScale.y - newHeight.y)/2;
+//					pivot.localScale = newHeight;
+//					pivot.position += Vector3.up * positionDelta;
+//				}
+//				else
 					pivot.localScale = newHeight;
 				yield return null;
 			}

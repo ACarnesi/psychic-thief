@@ -8,21 +8,18 @@ public class PsychicPowers : MonoBehaviour {
 	[SerializeField]LayerMask enemyMask;
 	Vector3 screenCenter;
 	Camera cam;
-	[SerializeField]List<ParticleSystem> visionFieldList = new List<ParticleSystem>();
+	[SerializeField]List<Renderer> FoVList = new List<Renderer>();
 	[SerializeField]bool visionSight;
 
 	void Start()
 	{
 		cam = GetComponentInChildren<Camera>();
 		visionSight = false;
-		foreach(GameObject g in GameObject.FindGameObjectsWithTag ("VisionParticles"))
+		foreach(GameObject r in GameObject.FindGameObjectsWithTag ("FoV"))
 		{
-			visionFieldList.Add(g.GetComponent<ParticleSystem>());
-		}
-		foreach(ParticleSystem pS in visionFieldList)
-		{
-			pS.Stop ();
-			pS.Clear ();
+			Renderer rend = r.GetComponent<Renderer>();
+			FoVList.Add(rend);
+			rend.enabled = false;
 		}
 	}
 
@@ -77,16 +74,15 @@ public class PsychicPowers : MonoBehaviour {
 		if(Input.GetKeyDown(KeyCode.Q))
 		{
 			visionSight = !visionSight;
-			foreach(ParticleSystem pS in visionFieldList)
+			foreach(Renderer r in FoVList)
 			{
 				if (visionSight)
 				{
-					pS.Play ();
+					r.enabled = true;
 				}
 				else
 				{
-					pS.Stop();
-					pS.Clear ();
+					r.enabled = false;
 				}
 			}
 		}

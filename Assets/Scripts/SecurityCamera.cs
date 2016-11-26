@@ -11,7 +11,8 @@ public class SecurityCamera : MonoBehaviour {
 	[SerializeField]private LayerMask enemyMask;
 	private bool isActive;
 	private float distToSeePlayer;
-	private ParticleSystem visionVisualizer;
+	private GameObject FoVObject;
+	private Vector3 FoVScale;
 	private PlayerVisibility playerVis; 
 
 
@@ -23,9 +24,8 @@ public class SecurityCamera : MonoBehaviour {
 		transform.rotation = startRot;
 		StartCoroutine("RotationCycle");
 		playerVis = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerVisibility>();
-		visionVisualizer = GetComponentInChildren<ParticleSystem>();
-		visionVisualizer.startLifetime = 0;
-		visionVisualizer.Clear ();
+		FoVObject = GameObject.FindGameObjectWithTag("FoV");
+		FoVScale = FoVObject.transform.localScale;
 	}
 
 	void Update()
@@ -60,7 +60,7 @@ public class SecurityCamera : MonoBehaviour {
 	void CheckForPlayer()
 	{
 		distToSeePlayer = playerVis.PlayerVis / 10;
-		visionVisualizer.startLifetime = distToSeePlayer/5;
+		FoVObject.transform.localScale = Vector3.MoveTowards(FoVObject.transform.localScale, FoVScale * distToSeePlayer, Time.deltaTime*10);
 		float playerDist = Vector3.Distance(playerVis.transform.position, transform.position);
 		//Check for player
 		if(playerDist < distToSeePlayer)
