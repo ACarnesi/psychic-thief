@@ -74,7 +74,7 @@ public class PlayerVisibility : MonoBehaviour {
 			}
 		}
 		if (playerSpeed != 0)
-			PlayerVis *= (playerSpeed * .5f);
+			PlayerVis *= (playerSpeed * .5f + 1);
 		if(PlayerVis > 255)
 			PlayerVis = 255;
 	}

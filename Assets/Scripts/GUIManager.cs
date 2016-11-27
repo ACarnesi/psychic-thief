@@ -13,6 +13,7 @@ public class GUIManager : MonoBehaviour {
 	void Start()
 	{
 		playerVis = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerVisibility>();
+		sliderFill.color = Color.white;
 		lastShade = 0;
 	}
 
@@ -20,8 +21,6 @@ public class GUIManager : MonoBehaviour {
 	{
 		thisShade = Mathf.Lerp (lastShade, playerVis.PlayerVis, Time.deltaTime * 2);
 		visibilitySlider.value = thisShade;
-		Color color = new Color(thisShade/255, thisShade/255, thisShade/255);
-		sliderFill.color = color;
 		lastShade = thisShade;
 	}
 }

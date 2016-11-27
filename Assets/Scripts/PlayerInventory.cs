@@ -4,6 +4,7 @@ using System.Collections.Generic;
 
 public class PlayerInventory : MonoBehaviour {
 	List<Item> itemList = new List<Item>();
+	[SerializeField] private LayerMask playerLayer;
 	Camera cam; 
 
 	void Start()
@@ -15,7 +16,7 @@ public class PlayerInventory : MonoBehaviour {
 	{
 		Ray r = new Ray(cam.transform.position, cam.transform.forward*100);
 		RaycastHit hitInfo;
-		Physics.Raycast(cam.transform.position, cam.transform.forward, out hitInfo);
+		Physics.Raycast(cam.transform.position, cam.transform.forward, out hitInfo, 100, playerLayer);
 		if(Input.GetKeyDown(KeyCode.E))
 		{
 			Debug.Log("We pressed E");

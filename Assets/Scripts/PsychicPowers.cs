@@ -10,6 +10,7 @@ public class PsychicPowers : MonoBehaviour {
 	Camera cam;
 	[SerializeField]List<Renderer> FoVList = new List<Renderer>();
 	[SerializeField]bool visionSight;
+	[SerializeField] private LayerMask playerLayer;
 
 	void Start()
 	{

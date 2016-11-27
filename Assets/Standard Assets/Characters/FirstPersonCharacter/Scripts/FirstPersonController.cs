@@ -14,7 +14,7 @@ namespace UnityStandardAssets.Characters.FirstPerson
         [SerializeField] private bool m_IsWalking;
         [SerializeField] private float m_WalkSpeed;
         [SerializeField] private float m_RunSpeed;
-		[SerializeField] float crouchToProneTime; 
+//		[SerializeField] float crouchToProneTime; 
         [SerializeField] [Range(0f, 1f)] private float m_RunstepLenghten;
         [SerializeField] private float m_JumpSpeed;
         [SerializeField] private float m_StickToGroundForce;
@@ -29,7 +29,10 @@ namespace UnityStandardAssets.Characters.FirstPerson
         [SerializeField] private AudioClip[] m_FootstepSounds;    // an array of footstep sounds that will be randomly selected from.
         [SerializeField] private AudioClip m_JumpSound;           // the sound played when character leaves the ground.
         [SerializeField] private AudioClip m_LandSound;           // the sound played when character touches back on ground.
-		public enum MoveState {Running, Walking, Crouched, Prone};
+		[SerializeField] private LayerMask playerLayer;
+		public enum MoveState {Running, Walking, Crouched, 
+//			Prone
+		};
 
 
         private Camera m_Camera;
@@ -45,7 +48,7 @@ namespace UnityStandardAssets.Characters.FirstPerson
         private float m_NextStep;
         private bool m_Jumping;
         private AudioSource m_AudioSource;
-		private float crouchToProne;
+//		private float crouchToProne;
 		private float speedMod;
 		private MoveState playerMoveState;
 		private bool changingMoveState;
@@ -61,18 +64,18 @@ namespace UnityStandardAssets.Characters.FirstPerson
 			set
 			{
 				playerMoveState = value;
-				if(value == MoveState.Prone)
-				{
-					if(changingMoveState)
-					{
-						StopCoroutine ("AdjustMoveState");
-						StartCoroutine ("AdjustMoveState", .2f);
-					}
-					else
-						StartCoroutine ("AdjustMoveState", .2f);
-					speedMod = .25f;
-				}
-				else if(value == MoveState.Crouched)
+//				if(value == MoveState.Prone)
+//				{
+//					if(changingMoveState)
+//					{
+//						StopCoroutine ("AdjustMoveState");
+//						StartCoroutine ("AdjustMoveState", .2f);
+//					}
+//					else
+//						StartCoroutine ("AdjustMoveState", .2f);
+//					speedMod = .25f;
+//				}
+				if(value == MoveState.Crouched)
 				{
 					if(changingMoveState)
 					{
@@ -111,7 +114,7 @@ namespace UnityStandardAssets.Characters.FirstPerson
         // Use this for initialization
         private void Start()
         {
-			crouchToProne = crouchToProneTime;
+//			crouchToProne = crouchToProneTime;
 			playerMoveState = MoveState.Walking;
 			speedMod = 1;
             m_CharacterController = GetComponent<CharacterController>();
@@ -308,23 +311,23 @@ namespace UnityStandardAssets.Characters.FirstPerson
 			}
 			else if(Input.GetKeyUp(KeyCode.LeftShift))
 				PlayerMoveState = MoveState.Walking;
-			else if(Input.GetKey(KeyCode.C))
-			{
-				if(crouchToProne > 0)
-					crouchToProne -= Time.deltaTime;
-				else
-					PlayerMoveState = MoveState.Prone;
-			}
+//			else if(Input.GetKey(KeyCode.C))
+//			{
+//				if(crouchToProne > 0)
+//					crouchToProne -= Time.deltaTime;
+//				else
+//					PlayerMoveState = MoveState.Prone;
+//			}
 			else if(Input.GetKeyUp(KeyCode.C))
 			{
-				if(crouchToProne > 0)
-				{
+//				if(crouchToProne > 0)
+//				{
 					if (PlayerMoveState == MoveState.Walking)
 						PlayerMoveState = MoveState.Crouched;
 					else
 						PlayerMoveState = MoveState.Walking;
-				}
-				crouchToProne = crouchToProneTime;
+//				}
+//				crouchToProne = crouchToProneTime;
 			}
 #endif
 			speed = m_IsWalking ? m_WalkSpeed : m_RunSpeed;

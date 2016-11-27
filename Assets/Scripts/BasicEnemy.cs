@@ -71,7 +71,14 @@ public class BasicEnemy : MonoBehaviour {
 		{
 			distToSeePlayer = playerVis.PlayerVis / 100;
 		}
-		FoVObject.transform.localScale = Vector3.MoveTowards(FoVObject.transform.localScale, FoVScale * distToSeePlayer, Time.deltaTime*10);
+		Vector3 newFoVScale = Vector3.MoveTowards(FoVObject.transform.localScale, FoVScale * distToSeePlayer, Time.deltaTime*10);
+		if(newFoVScale.x <= 0)
+		{
+			FoVObject.transform.localScale = Vector3.MoveTowards(FoVObject.transform.localScale, Vector3.one * .0001f, Time.deltaTime * 10);	
+		}
+		else
+			FoVObject.transform.localScale = newFoVScale;
+
 		float playerDist = Vector3.Distance(playerVis.transform.position, transform.position);
 		//Check for player
 		if(playerDist < distToSeePlayer)
