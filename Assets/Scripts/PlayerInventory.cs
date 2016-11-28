@@ -16,11 +16,9 @@ public class PlayerInventory : MonoBehaviour {
 	{
 		Ray r = new Ray(cam.transform.position, cam.transform.forward*100);
 		RaycastHit hitInfo;
-		Physics.Raycast(cam.transform.position, cam.transform.forward, out hitInfo, 100, playerLayer);
+		Physics.Raycast(cam.transform.position, cam.transform.forward, out hitInfo, 2, playerLayer);
 		if(Input.GetKeyDown(KeyCode.E))
 		{
-			Debug.Log("We pressed E");
-			Debug.DrawRay(cam.transform.position, cam.transform.forward*100, Color.red, 5.0f);
 			Debug.Log(hitInfo.collider.gameObject);
 			if(hitInfo.collider.tag == "Item")
 			{
@@ -33,7 +31,8 @@ public class PlayerInventory : MonoBehaviour {
 			}
 			else if(hitInfo.collider.tag == "SecurityKeypad")
 			{
-				
+				SecurityKeypad sK = hitInfo.collider.GetComponent<SecurityKeypad> ();
+				sK.Interact ();
 			}
 		}
 	}

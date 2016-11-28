@@ -20,7 +20,7 @@ public class BasicEnemy : MonoBehaviour {
 	private PlayerVisibility playerVis; 
 	private NavMeshAgent navAgent;
 	[SerializeField]private EnemyBehaviour enemyBehaviour;
-	private GameObject FoVObject;
+	[SerializeField]private GameObject FoVObject;
 	private Vector3 FoVScale;
 	private Transform pivot;
 
@@ -61,7 +61,6 @@ public class BasicEnemy : MonoBehaviour {
 		startPos = transform.position;
 		startRot = transform.rotation.eulerAngles;
 		navAgent = GetComponent<NavMeshAgent>();
-		FoVObject = GameObject.FindGameObjectWithTag("FoV");
 		FoVScale = FoVObject.transform.localScale;
 		pivot = transform.parent;
 	}

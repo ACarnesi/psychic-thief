@@ -18,6 +18,21 @@ public class GUIManager : MonoBehaviour {
 
 	void FixedUpdate()
 	{
+
+//		if(Input.GetKeyUp(KeyCode.Escape))
+//		{
+//			if(mainMenu.gameObject.activeSelf)
+//			{
+//				mainMenu.gameObject.SetActive(false);
+//				Time.timeScale = 1;
+//			}
+//			else
+//			{
+//				mainMenu.gameObject.SetActive(true);
+//				Time.timeScale = 0;
+//			}
+//		}
+
 		if(Time.timeScale == 1)
 		{
 			thisShade = Mathf.Lerp (visibilitySlider.value, playerVis.PlayerVis, Time.deltaTime * 2);

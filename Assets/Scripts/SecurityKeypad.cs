@@ -4,10 +4,11 @@ using UnityEngine.UI;
 
 public class SecurityKeypad : MonoBehaviour {
 
+	[SerializeField]Text ioText;
+	[SerializeField]string lockID;
+	[SerializeField]DoorScript door;
 	Camera mainCamera, keypadCamera;
-	DoorScript door;
-	Text ioText;
-	string idInput, lockID;
+	string idInput;
 	bool inUse;
 	int numInputs;
 
@@ -15,6 +16,7 @@ public class SecurityKeypad : MonoBehaviour {
 	void Start () {
 		mainCamera = Camera.main;
 		keypadCamera = GetComponentInChildren<Camera>();
+		keypadCamera.enabled = false;
 		inUse = false;
 	}
 	
@@ -22,23 +24,159 @@ public class SecurityKeypad : MonoBehaviour {
 	void Update () {
 		if(inUse)
 		{
+			if(Input.GetKeyDown(KeyCode.Escape))
+			{
+				Interact ();
+			}
 			if(Input.GetKeyDown(KeyCode.Alpha1))
 			{
 				numInputs++;
 				idInput = idInput + "1";
+				ioText.text = idInput;
+			}
+
+			else if(Input.GetKeyDown(KeyCode.Alpha2))
+			{
+				numInputs++;
+				idInput = idInput + "2";
+				ioText.text = idInput;
+			}
+
+			else if(Input.GetKeyDown(KeyCode.Alpha3))
+			{
+				numInputs++;
+				idInput = idInput + "3";
+				ioText.text = idInput;
+			}
+
+			else if(Input.GetKeyDown(KeyCode.Alpha4))
+			{
+				numInputs++;
+				idInput = idInput + "4";
+				ioText.text = idInput;
+			}
+
+			else if(Input.GetKeyDown(KeyCode.Alpha5))
+			{
+				numInputs++;
+				idInput = idInput + "5";
+				ioText.text = idInput;
+			}
+
+			else if(Input.GetKeyDown(KeyCode.Alpha6))
+			{
+				numInputs++;
+				idInput = idInput + "6";
+				ioText.text = idInput;
+			}
+
+			else if(Input.GetKeyDown(KeyCode.Alpha7))
+			{
+				numInputs++;
+				idInput = idInput + "7";
+				ioText.text = idInput;
+			}
+
+			else if(Input.GetKeyDown(KeyCode.Alpha8))
+			{
+				numInputs++;
+				idInput = idInput + "8";
+				ioText.text = idInput;
+			}
+
+			else if(Input.GetKeyDown(KeyCode.Alpha9))
+			{
+				numInputs++;
+				idInput = idInput + "9";
+				ioText.text = idInput;
+			}
+
+			else if(Input.GetKeyDown(KeyCode.Alpha0))
+			{
+				numInputs++;
+				idInput = idInput + "0";
+				ioText.text = idInput;
+			}
+
+			if(numInputs == lockID.Length)
+			{
+				if(idInput == lockID)
+				{
+					StartCoroutine ("AcessGranted", true);
+				}
+				else 
+				{
+					StartCoroutine ("AcessGranted", false);
+				}
 			}
 		}
 	}
 
-	void EnterResponse()
+	IEnumerator AcessGranted(bool granted)
 	{
-		if(idInput == lockID)
+		if(granted)
 		{
-			idInput = "Acess Granted";
+			ioText.color = Color.green;
+			yield return new WaitForSeconds (.125f);
+			ioText.text = "";
+			yield return new WaitForSeconds (.125f);
+			ioText.text = idInput;
+			yield return new WaitForSeconds (.125f);
+			ioText.text = "";
+			yield return new WaitForSeconds (.125f);
+			ioText.text = idInput;
+
+
+			yield return new WaitForSeconds (.125f);
+			ioText.text = "";
+			yield return new WaitForSeconds (.125f);
+			ioText.text = "Acess Granted";
+			yield return new WaitForSeconds (.125f);
+			ioText.text = "";
+			yield return new WaitForSeconds (.125f);
+			ioText.text = "Acess Granted";
+			mainCamera.enabled = true;
+			keypadCamera.enabled = false;
+			inUse = false;
+			door.CycleOpenState ();
 		}
-		else 
+
+		else
 		{
-			idInput = "Acess Denied";
+			ioText.color = Color.red;
+			yield return new WaitForSeconds (.125f);
+			ioText.text = "";
+			yield return new WaitForSeconds (.125f);
+			ioText.text = idInput;
+			yield return new WaitForSeconds (.125f);
+			ioText.text = "";
+			yield return new WaitForSeconds (.125f);
+			ioText.text = idInput;
+
+
+			yield return new WaitForSeconds (.125f);
+			ioText.text = "";
+			yield return new WaitForSeconds (.125f);
+			ioText.text = "Acess Denied";
+			yield return new WaitForSeconds (.125f);
+			ioText.text = "";
+			yield return new WaitForSeconds (.125f);
+			ioText.text = "Acess Denied";
 		}
+
+		numInputs = 0;
+		idInput = "";
+		ioText.text = idInput;
+		ioText.color = Color.white;
+	}
+
+	public void Interact()
+	{
+		mainCamera.enabled = !mainCamera.enabled;
+		keypadCamera.enabled = !keypadCamera.enabled;
+		inUse = !inUse;
+		ioText.text = "";
+		idInput = "";
+		numInputs = 0;
 	}
 }

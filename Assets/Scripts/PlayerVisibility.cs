@@ -5,7 +5,6 @@ using System.Collections.Generic;
 public class PlayerVisibility : MonoBehaviour {
 
 	public List<Light> lightList = new List<Light>();
-	public MainMenu mainMenu;
 
 	[SerializeField]private float playerVis;
 	private Vector3 locationLastFrame;
@@ -30,21 +29,6 @@ public class PlayerVisibility : MonoBehaviour {
 	
 	// Update is called once per frame
 	void Update () {
-
-		if(Input.GetKeyUp(KeyCode.Escape))
-		{
-			if(mainMenu.gameObject.activeSelf)
-			{
-				mainMenu.gameObject.SetActive(false);
-				Time.timeScale = 1;
-			}
-			else
-			{
-				mainMenu.gameObject.SetActive(true);
-				Time.timeScale = 0;
-			}
-		}
-
 		PlayerVis = 0;
 		float playerSpeed = Vector3.Distance (locationLastFrame, transform.position) / Time.deltaTime;
 		locationLastFrame = transform.position;
