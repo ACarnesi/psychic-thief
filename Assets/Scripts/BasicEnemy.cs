@@ -16,12 +16,13 @@ public class BasicEnemy : MonoBehaviour {
 
 	private Renderer rend;
 	private float timeSearched, timeChased;
-	[SerializeField]private Vector3 lastPlayerPos, searchDir, startPos, startRot;
+	private Vector3 lastPlayerPos, searchDir, startPos, startRot;
 	private PlayerVisibility playerVis; 
 	private NavMeshAgent navAgent;
 	[SerializeField]private EnemyBehaviour enemyBehaviour;
 	private GameObject FoVObject;
 	private Vector3 FoVScale;
+	private Transform pivot;
 
 	public bool ActivelyDampened{
 		get{
@@ -42,7 +43,8 @@ public class BasicEnemy : MonoBehaviour {
 	public enum EnemyBehaviour{
 		OnDuty,
 		OnSearch,
-		OnPursuit
+		OnPursuit,
+		KnockedOut
 	};
 
 	void Start()
@@ -61,61 +63,66 @@ public class BasicEnemy : MonoBehaviour {
 		navAgent = GetComponent<NavMeshAgent>();
 		FoVObject = GameObject.FindGameObjectWithTag("FoV");
 		FoVScale = FoVObject.transform.localScale;
+		pivot = transform.parent;
 	}
 
 	void Update()
 	{
-		if(!activelyDampened)
-			distToSeePlayer = playerVis.PlayerVis / 10;
-		else
+		if(enemyBehaviour != EnemyBehaviour.KnockedOut)
 		{
-			distToSeePlayer = playerVis.PlayerVis / 100;
-		}
-		Vector3 newFoVScale = Vector3.MoveTowards(FoVObject.transform.localScale, FoVScale * distToSeePlayer, Time.deltaTime*10);
-		if(newFoVScale.x <= 0)
-		{
-			FoVObject.transform.localScale = Vector3.MoveTowards(FoVObject.transform.localScale, Vector3.one * .0001f, Time.deltaTime * 10);	
-		}
-		else
-			FoVObject.transform.localScale = newFoVScale;
-
-		float playerDist = Vector3.Distance(playerVis.transform.position, transform.position);
-		//Check for player
-		if(playerDist < distToSeePlayer)
-		{
-			Vector3 targetDir = playerVis.transform.position - transform.position;
-			float angle = Vector3.Angle(transform.forward, targetDir);
-			if(angle < fieldOfView * .5f)
+			if(!activelyDampened)
+				distToSeePlayer = playerVis.PlayerVis / 10;
+			else
 			{
-				RaycastHit hitInfo;
-				if(Physics.Raycast(transform.position, targetDir, out hitInfo))
+				distToSeePlayer = playerVis.PlayerVis / 100;
+			}
+			if(Time.timeScale > .1)
+			{
+				Vector3 newFoVScale = Vector3.MoveTowards(FoVObject.transform.localScale, FoVScale * distToSeePlayer, Time.deltaTime*10);
+				FoVObject.transform.localScale = newFoVScale;
+				Debug.Log(FoVObject);
+			}
+			
+			float playerDist = Vector3.Distance(playerVis.transform.position, transform.position);
+			//Check for player
+			if(playerDist < distToSeePlayer)
+			{
+				Vector3 targetDir = playerVis.transform.position - transform.position;
+				float angle = Vector3.Angle(transform.forward, targetDir);
+				if(angle < fieldOfView * .5f)
 				{
-					if(hitInfo.transform.tag == "Player")
+					RaycastHit hitInfo;
+					if(Physics.Raycast(transform.position, targetDir, out hitInfo))
 					{
-						timeChased = 0;
-						lastPlayerPos = playerVis.transform.position;
-						enemyBehaviour = EnemyBehaviour.OnPursuit;
+						if(hitInfo.transform.tag == "Player")
+						{
+							timeChased = 0;
+							lastPlayerPos = playerVis.transform.position;
+							enemyBehaviour = EnemyBehaviour.OnPursuit;
+						}
 					}
 				}
 			}
+			
+			if(enemyBehaviour == EnemyBehaviour.OnDuty)
+				OnDuty();
+			
+			else if(enemyBehaviour == EnemyBehaviour.OnSearch)
+				OnSearch();
+			
+			else if(enemyBehaviour == EnemyBehaviour.OnPursuit)
+				OnPursuit();
 		}
-
-		if(enemyBehaviour == EnemyBehaviour.OnDuty)
-			OnDuty();
-
-		else if(enemyBehaviour == EnemyBehaviour.OnSearch)
-			OnSearch();
-		
-		else if(enemyBehaviour == EnemyBehaviour.OnPursuit)
-			OnPursuit();
 	}
 
 	private void OnCollisionEnter(Collision col)
 	{
-		Debug.Log("WeHit THE PLAYER");
-		if (col.collider.tag == "Player")
+		if(enemyBehaviour != EnemyBehaviour.KnockedOut)
 		{
-			UnityEngine.SceneManagement.SceneManager.LoadScene("StartMenu");
+			if (col.collider.tag == "Player")
+			{
+				UnityEngine.SceneManagement.SceneManager.LoadScene("StartMenu");
+			}
 		}
 	}
 
@@ -229,9 +236,20 @@ public class BasicEnemy : MonoBehaviour {
 		}
 	}
 
+	IEnumerator FallOver()
+	{
+		Quaternion endRot = Quaternion.Euler(transform.rotation.eulerAngles.x + 90, transform.rotation.eulerAngles.y, transform.rotation.eulerAngles.z);
+		while(transform.rotation != endRot)
+		{
+			transform.rotation = Quaternion.RotateTowards(transform.rotation, endRot, speed * Time.deltaTime);
+		}
+//		transform.Rotate(Vector3.forward, 90);
+					yield return null;
+	}
+
 	public void Investigate(Vector3 point)
 	{
-		if(enemyBehaviour != EnemyBehaviour.OnPursuit)
+		if(enemyBehaviour != EnemyBehaviour.OnPursuit || enemyBehaviour != EnemyBehaviour.KnockedOut)
 		{
 			enemyBehaviour = EnemyBehaviour.OnSearch;
 			searchDir = (new Vector3(point.x, transform.position.y, point.z) - transform.position).normalized;
@@ -242,7 +260,24 @@ public class BasicEnemy : MonoBehaviour {
 
 	public void Alert()
 	{
-		lastPlayerPos = playerVis.transform.position;
-		enemyBehaviour = EnemyBehaviour.OnPursuit;
+		if(enemyBehaviour != EnemyBehaviour.KnockedOut)
+		{
+			lastPlayerPos = playerVis.transform.position;
+			enemyBehaviour = EnemyBehaviour.OnPursuit;
+		}
+	}
+
+	public void Attacked()
+	{
+		if(enemyBehaviour != EnemyBehaviour.KnockedOut)
+		{
+			if(enemyBehaviour != EnemyBehaviour.OnPursuit)
+			{
+				enemyBehaviour = EnemyBehaviour.KnockedOut;
+				navAgent.Stop(true);
+				alertImage.enabled = false;
+				StartCoroutine("FallOver");
+			}
+		}
 	}
 }

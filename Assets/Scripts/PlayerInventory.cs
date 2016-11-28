@@ -31,6 +31,10 @@ public class PlayerInventory : MonoBehaviour {
 				DoorLock dL = hitInfo.collider.GetComponent<DoorLock>();
 				dL.Interact(SearchInventory(dL.LockID));
 			}
+			else if(hitInfo.collider.tag == "SecurityKeypad")
+			{
+				
+			}
 		}
 	}
 

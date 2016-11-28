@@ -127,7 +127,7 @@ namespace UnityStandardAssets.Characters.FirstPerson
             m_Jumping = false;
             m_AudioSource = GetComponent<AudioSource>();
 			m_MouseLook.Init(transform , m_Camera.transform);
-			pivot = GameObject.FindGameObjectWithTag ("Pivot").GetComponent<Transform> ();
+			pivot = transform.parent;
         }
 
 
@@ -354,25 +354,25 @@ namespace UnityStandardAssets.Characters.FirstPerson
             m_MouseLook.LookRotation (transform, m_Camera.transform);
         }
 
-        private void OnControllerColliderHit(ControllerColliderHit hit)
-        {
-			if (hit.collider.tag == "Enemy")
-			{
-				UnityEngine.SceneManagement.SceneManager.LoadScene("StartMenu");
-			}
-
-            Rigidbody body = hit.collider.attachedRigidbody;
-            //dont move the rigidbody if the character is on top of it
-            if (m_CollisionFlags == CollisionFlags.Below)
-            {
-                return;
-            }
-
-            if (body == null || body.isKinematic)
-            {
-                return;
-            }
-            body.AddForceAtPosition(m_CharacterController.velocity*0.1f, hit.point, ForceMode.Impulse);
-        }
+//        private void OnControllerColliderHit(ControllerColliderHit hit)
+//        {
+//			if (hit.collider.tag == "Enemy")
+//			{
+//				UnityEngine.SceneManagement.SceneManager.LoadScene("StartMenu");
+//			}
+//
+//            Rigidbody body = hit.collider.attachedRigidbody;
+//            //dont move the rigidbody if the character is on top of it
+//            if (m_CollisionFlags == CollisionFlags.Below)
+//            {
+//                return;
+//            }
+//
+//            if (body == null || body.isKinematic)
+//            {
+//                return;
+//            }
+//            body.AddForceAtPosition(m_CharacterController.velocity*0.1f, hit.point, ForceMode.Impulse);
+//        }
     }
 }

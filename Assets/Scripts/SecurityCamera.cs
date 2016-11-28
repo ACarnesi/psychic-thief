@@ -60,7 +60,12 @@ public class SecurityCamera : MonoBehaviour {
 	void CheckForPlayer()
 	{
 		distToSeePlayer = playerVis.PlayerVis / 10;
-		FoVObject.transform.localScale = Vector3.MoveTowards(FoVObject.transform.localScale, FoVScale * distToSeePlayer, Time.deltaTime*10);
+		if(Time.timeScale == 1)
+		{
+			Vector3 newFoVScale = Vector3.MoveTowards(FoVObject.transform.localScale, FoVScale * distToSeePlayer, Time.deltaTime*10);
+			if(!float.IsNaN(newFoVScale.x))
+				FoVObject.transform.localScale = newFoVScale;
+		}
 		float playerDist = Vector3.Distance(playerVis.transform.position, transform.position);
 		//Check for player
 		if(playerDist < distToSeePlayer)

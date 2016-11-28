@@ -5,7 +5,6 @@ public class GUIManager : MonoBehaviour {
 
 	public Slider visibilitySlider; 
 	public Image sliderFill;
-	private float lastShade;
 	private float thisShade;
 
 	PlayerVisibility playerVis;
@@ -14,13 +13,18 @@ public class GUIManager : MonoBehaviour {
 	{
 		playerVis = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerVisibility>();
 		sliderFill.color = Color.white;
-		lastShade = 0;
+		visibilitySlider.value = 0;
 	}
 
 	void FixedUpdate()
 	{
-		thisShade = Mathf.Lerp (lastShade, playerVis.PlayerVis, Time.deltaTime * 2);
-		visibilitySlider.value = thisShade;
-		lastShade = thisShade;
+		if(Time.timeScale == 1)
+		{
+			thisShade = Mathf.Lerp (visibilitySlider.value, playerVis.PlayerVis, Time.deltaTime * 2);
+			if(!float.IsNaN(thisShade))
+			{
+				visibilitySlider.value = thisShade;
+			}
+		}
 	}
 }

@@ -11,9 +11,12 @@ public class PsychicPowers : MonoBehaviour {
 	[SerializeField]List<Renderer> FoVList = new List<Renderer>();
 	[SerializeField]bool visionSight;
 	[SerializeField] private LayerMask playerLayer;
+	private Animator attackAnim;
+	private int selectedPower;
 
 	void Start()
 	{
+		attackAnim = GetComponentInChildren<Animator>();
 		cam = GetComponentInChildren<Camera>();
 		visionSight = false;
 		foreach(GameObject r in GameObject.FindGameObjectsWithTag ("FoV"))
@@ -28,36 +31,51 @@ public class PsychicPowers : MonoBehaviour {
 	{
 		if(Input.GetMouseButtonDown(0))
 		{
-			Ray r = new Ray(cam.transform.position, cam.transform.forward);
-			RaycastHit hitInfo;
-			if(Physics.Raycast(r, out hitInfo))
-			{
-				if(hitInfo.collider.tag == "Enemy")
-				{
-					if(activePercepTarget == null)
-					{
-						activePercepTarget = hitInfo.transform.GetComponent<BasicEnemy>();
-						activePercepTarget.ActivelyDampened = true;
-					}
-					else
-					{
-						activePercepTarget.ActivelyDampened = false;
-						activePercepTarget = hitInfo.transform.GetComponent<BasicEnemy>();
-						activePercepTarget.ActivelyDampened = true;
-					}
-				}
-				else
-				{
-					if(activePercepTarget != null)
-					{
-						activePercepTarget.ActivelyDampened = false;
-						activePercepTarget = null;
-					}
-				}
-			}
+			attackAnim.SetTrigger("ReadyAttack");
+			attackAnim.SetFloat("EngageAttack", 0);
+			attackAnim.SetFloat("CancelAttack", 0f);
+		
+
+//			Ray r = new Ray(cam.transform.position, cam.transform.forward);
+//			RaycastHit hitInfo;
+//			if(Physics.Raycast(r, out hitInfo))
+//			{
+//				if(hitInfo.collider.tag == "Enemy")
+//				{
+//					if(activePercepTarget == null)
+//					{
+//						activePercepTarget = hitInfo.transform.GetComponent<BasicEnemy>();
+//						activePercepTarget.ActivelyDampened = true;
+//					}
+//					else
+//					{
+//						activePercepTarget.ActivelyDampened = false;
+//						activePercepTarget = hitInfo.transform.GetComponent<BasicEnemy>();
+//						activePercepTarget.ActivelyDampened = true;
+//					}
+//				}
+//				else
+//				{
+//					if(activePercepTarget != null)
+//					{
+//						activePercepTarget.ActivelyDampened = false;
+//						activePercepTarget = null;
+//					}
+//				}
+//			}
 		}
 
 		else if(Input.GetMouseButtonDown(1))
+		{
+			attackAnim.SetFloat("CancelAttack", 1f);
+		}
+
+		else if(Input.GetMouseButtonUp(0))
+		{
+			attackAnim.SetFloat("EngageAttack", 1f);
+		}
+
+		if(Input.GetMouseButtonDown(1) && !Input.GetMouseButton(0))
 		{
 			Ray r = new Ray(cam.transform.position, cam.transform.forward);
 			RaycastHit hitInfo;
