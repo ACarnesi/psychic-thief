@@ -10,12 +10,12 @@ public class BasicEnemy : MonoBehaviour {
 	public bool activelyDampened;
 	public Image alertImage;
 	public Sprite searchSprite, alertSprite;
-	public float searchTime, chaseTime;
+	public float searchTime, chaseTime, pauseTime;
 	public int patrolIndex;
 	public float distToSeePlayer;
 
 	private Renderer rend;
-	private float timeSearched, timeChased;
+	[SerializeField]private float timeSearched, timeChased, timePaused;
 	private Vector3 lastPlayerPos, searchDir, startPos, startRot;
 	private PlayerVisibility playerVis; 
 	private NavMeshAgent navAgent;
@@ -53,7 +53,7 @@ public class BasicEnemy : MonoBehaviour {
 		rend = GetComponent<Renderer>();
 		rend.material.color = Color.red;
 		playerVis = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerVisibility>();
-		patrolIndex = 1;
+		patrolIndex = 0;
 		searchDir = Vector3.zero;
 		timeSearched = 0;
 		timeChased = 0;
@@ -90,6 +90,7 @@ public class BasicEnemy : MonoBehaviour {
 				float angle = Vector3.Angle(transform.forward, targetDir);
 				if(angle < fieldOfView * .5f)
 				{
+					Debug.Log (angle);
 					RaycastHit hitInfo;
 					if(Physics.Raycast(transform.position, targetDir, out hitInfo))
 					{
@@ -139,22 +140,30 @@ public class BasicEnemy : MonoBehaviour {
 		//Go to next Destination
 		if(patrolPath.Capacity > 0)
 		{
-			navAgent.SetDestination(patrolPath[patrolIndex]);
-			
-			//If reached next Destination, start moving to the next destination. 
-			if(transform.position.x == patrolPath[patrolIndex].x && transform.position.z == patrolPath[patrolIndex].z){
-				patrolIndex++;
-				//Keeps from going past array length. 
-				if(patrolIndex != patrolPath.Capacity){
-					navAgent.SetDestination(patrolPath[patrolIndex]);
+			if (timePaused <= 0) {
+				navAgent.SetDestination (patrolPath [patrolIndex]);
+
+				//If reached next Destination, start moving to the next destination. 
+				if (transform.position.x == patrolPath [patrolIndex].x && transform.position.z == patrolPath [patrolIndex].z) {
+					int lastPatrolIndex = patrolIndex;
+					patrolIndex++;
+					//Resets to starting position of patrol.
+					if (patrolIndex >= patrolPath.Capacity)
+						patrolIndex = 0;
+					
+					if (patrolPath [patrolIndex] == patrolPath[lastPatrolIndex]) {
+						navAgent.Stop ();
+						timePaused = pauseTime;
+					}
+					else
+					{
+						navAgent.Resume ();
+						navAgent.SetDestination (patrolPath [patrolIndex]);
+					}
 				}
-				
-				//Resets to starting position of patrol.
-				else if(patrolIndex >= patrolPath.Capacity){
-					patrolIndex = 0;
-					navAgent.SetDestination(patrolPath[patrolIndex]);
-				}
-			}
+			} else
+				timePaused -= Time.deltaTime;
+
 		}
 		else
 		{
@@ -237,10 +246,11 @@ public class BasicEnemy : MonoBehaviour {
 
 	IEnumerator FallOver()
 	{
-		Quaternion endRot = Quaternion.Euler(transform.rotation.eulerAngles.x + 90, transform.rotation.eulerAngles.y, transform.rotation.eulerAngles.z);
+		Quaternion endRot = Quaternion.Euler(transform.rotation.eulerAngles.x, transform.rotation.eulerAngles.y, transform.rotation.eulerAngles.z + 90);
 		while(transform.rotation != endRot)
 		{
-			transform.rotation = Quaternion.RotateTowards(transform.rotation, endRot, speed * Time.deltaTime);
+			transform.rotation = Quaternion.RotateTowards(transform.rotation, endRot, 75 * Time.deltaTime);
+			yield return null;
 		}
 //		transform.Rotate(Vector3.forward, 90);
 					yield return null;
@@ -273,8 +283,9 @@ public class BasicEnemy : MonoBehaviour {
 			if(enemyBehaviour != EnemyBehaviour.OnPursuit)
 			{
 				enemyBehaviour = EnemyBehaviour.KnockedOut;
-				navAgent.Stop(true);
+				navAgent.enabled = false;
 				alertImage.enabled = false;
+				GetComponent<Rigidbody> ().useGravity = true;
 				StartCoroutine("FallOver");
 			}
 		}

@@ -5,7 +5,7 @@ using System.Collections.Generic;
 public class PlayerVisibility : MonoBehaviour {
 
 	public List<Light> lightList = new List<Light>();
-
+	public Flare flare;
 	[SerializeField]private float playerVis;
 	private Vector3 locationLastFrame;
 
@@ -67,7 +67,12 @@ public class PlayerVisibility : MonoBehaviour {
 	{
 		if(col.tag == "Light")
 		{
-			lightList.Add (col.GetComponent<Light>());
+			Light l = col.GetComponent<Light> ();
+			lightList.Add (l);
+			if(l.type == LightType.Spot)
+			{
+				l.flare = flare;
+			}
 		}
 	}
 
@@ -75,7 +80,12 @@ public class PlayerVisibility : MonoBehaviour {
 	{
 		if(col.tag == "Light")
 		{
-			lightList.Remove (col.GetComponent<Light>());
+			Light l = col.GetComponent<Light> ();
+			lightList.Remove (l);
+			if(l.type == LightType.Spot)
+			{
+				l.flare = null;
+			}
 		}
 	}
 }

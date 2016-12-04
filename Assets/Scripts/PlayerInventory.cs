@@ -16,23 +16,24 @@ public class PlayerInventory : MonoBehaviour {
 	{
 		Ray r = new Ray(cam.transform.position, cam.transform.forward*100);
 		RaycastHit hitInfo;
-		Physics.Raycast(cam.transform.position, cam.transform.forward, out hitInfo, 2, playerLayer);
 		if(Input.GetKeyDown(KeyCode.E))
 		{
-			Debug.Log(hitInfo.collider.gameObject);
-			if(hitInfo.collider.tag == "Item")
+			if(Physics.Raycast(cam.transform.position, cam.transform.forward, out hitInfo, 2, playerLayer))
 			{
-				AddItem(hitInfo.collider.GetComponent<Item>());
-			}
-			else if(hitInfo.collider.tag == "DoorLock")
-			{
-				DoorLock dL = hitInfo.collider.GetComponent<DoorLock>();
-				dL.Interact(SearchInventory(dL.LockID));
-			}
-			else if(hitInfo.collider.tag == "SecurityKeypad")
-			{
-				SecurityKeypad sK = hitInfo.collider.GetComponent<SecurityKeypad> ();
-				sK.Interact ();
+				if(hitInfo.collider.tag == "Item")
+				{
+					AddItem(hitInfo.collider.GetComponent<Item>());
+				}
+				else if(hitInfo.collider.tag == "DoorLock")
+				{
+					DoorLock dL = hitInfo.collider.GetComponent<DoorLock>();
+					dL.Interact(SearchInventory(dL.LockID));
+				}
+				else if(hitInfo.collider.tag == "SecurityKeypad")
+				{
+					SecurityKeypad sK = hitInfo.collider.GetComponent<SecurityKeypad> ();
+					sK.Interact ();
+				}
 			}
 		}
 	}

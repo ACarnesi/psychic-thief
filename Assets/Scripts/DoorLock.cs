@@ -14,7 +14,9 @@ public class DoorLock : MonoBehaviour {
 
 	public void Interact(string keyID)
 	{
-		if(keyID == lockID)
+		if (lockID == "")
+			door.CycleOpenState ();
+		else if(keyID == lockID)
 			door.CycleOpenState();
 		else
 			Debug.Log("ACESS DENIED: You do not have the required key.");
