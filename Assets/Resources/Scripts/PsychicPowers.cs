@@ -1,14 +1,18 @@
 ﻿using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
+using UnityEngine.UI;
 
 public class PsychicPowers : MonoBehaviour {
-	int hallucinateLevel, passivePercepLevel, activePercepLevel;
 	[SerializeField]BasicEnemy activePercepTarget;
 	[SerializeField]LayerMask enemyMask;
 	[SerializeField]List<Renderer> FoVList = new List<Renderer>();
 	[SerializeField]bool visionSight;
 	[SerializeField] private LayerMask playerLayer;
+	[SerializeField]Sprite hallucinateImage, activePreceptImage;
+
+//	int hallucinateLevel, passivePercepLevel, activePercepLevel; //Not Implemented Yet
+	GUIManager gui;
 	Vector3 screenCenter;
 	Camera cam;
 	Animator attackAnim;
@@ -16,11 +20,24 @@ public class PsychicPowers : MonoBehaviour {
 	float endurance;
 	float overloadTime;
 
+	public float Endurance
+	{
+		get{return endurance;}
+	}
+
+	public float OverloadTime
+	{
+		get{return overloadTime;}
+	}
+
 	void Start()
 	{
 		attackAnim = GetComponentInChildren<Animator>();
 		cam = GetComponentInChildren<Camera>();
+		gui = GameObject.FindGameObjectWithTag ("GUI").GetComponent<GUIManager> ();
 		visionSight = false;
+		selectedPower = 1;
+		gui.UpdateSelectedAbility (activePreceptImage);
 		foreach(GameObject r in GameObject.FindGameObjectsWithTag ("FoV"))
 		{
 			Renderer rend = r.GetComponent<Renderer>();
@@ -54,11 +71,23 @@ public class PsychicPowers : MonoBehaviour {
 		{
 			attackAnim.SetFloat("EngageAttack", 1f);
 		}
-		if(overloadTime > 0)
+
+		if(Input.GetKey(KeyCode.Alpha1))
+		{
+			selectedPower = 1;
+			gui.UpdateSelectedAbility (activePreceptImage);
+		}
+		else if(Input.GetKey(KeyCode.Alpha2))
+		{
+			selectedPower = 2;
+			gui.UpdateSelectedAbility (hallucinateImage);
+		}
+
+		if(overloadTime <= 0)
 		{
 			if(Input.GetMouseButtonDown(1) && !Input.GetMouseButton(0))
 			{
-				if(selectedPower == 0)
+				if(selectedPower == 1)
 				{
 					Ray r = new Ray(cam.transform.position, cam.transform.forward);
 					RaycastHit hitInfo;
@@ -89,7 +118,7 @@ public class PsychicPowers : MonoBehaviour {
 					}
 				}
 				
-				else if(selectedPower == 1)
+				else if(selectedPower == 2)
 				{
 					if (endurance >= 25) {
 						Ray r = new Ray (cam.transform.position, cam.transform.forward);
@@ -146,11 +175,25 @@ public class PsychicPowers : MonoBehaviour {
 		{
 			drainRate -= 10;
 		}
-		endurance += drainRate * Time.deltaTime;
+		if (endurance + drainRate <= 100)
+			endurance += drainRate * Time.deltaTime;
+		else
+			endurance = 100;
 		if(endurance <= 0)
 		{
 			endurance = 0;
 			overloadTime = 3f;
+			if(activePercepTarget != null)
+			{
+				activePercepTarget.ActivelyDampened = false;
+				activePercepTarget = null;
+			}
+			if (visionSight)
+			{
+				visionSight = false;
+				foreach(Renderer r in FoVList)
+					r.enabled = false;
+			}
 		}
 	}
 }

@@ -3,17 +3,21 @@ using UnityEngine.UI;
 using System.Collections;
 public class GUIManager : MonoBehaviour {
 
-	public Slider visibilitySlider; 
-	public Image sliderFill, selectedAbility;
+	public Slider visibilitySlider, enduranceSlider; 
+	public Image visibilitySliderFill, enduranceSliderFill, selectedAbility;
 	private float thisShade;
 
 	PlayerVisibility playerVis;
+	PsychicPowers playerPowers;
 
 	void Start()
 	{
 		playerVis = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerVisibility>();
-		sliderFill.color = Color.white;
+		playerPowers = GameObject.FindGameObjectWithTag("Player").GetComponent<PsychicPowers>();
+		visibilitySliderFill.color = Color.white;
 		visibilitySlider.value = 0;
+		enduranceSliderFill.color = Color.green;
+
 	}
 
 	void FixedUpdate()
@@ -39,12 +43,18 @@ public class GUIManager : MonoBehaviour {
 			if(!float.IsNaN(thisShade))
 			{
 				visibilitySlider.value = thisShade;
+				enduranceSlider.value = playerPowers.Endurance;
+				if (playerPowers.OverloadTime > 0)
+					enduranceSliderFill.color = Color.red;
+				else
+					enduranceSliderFill.color = Color.green;
 			}
+
 		}
 	}
 
-	public void UpdateSelectedAbility(Image image)
+	public void UpdateSelectedAbility(Sprite sprite)
 	{
-		selectedAbility = image;
+		selectedAbility.sprite = sprite;
 	}
 }

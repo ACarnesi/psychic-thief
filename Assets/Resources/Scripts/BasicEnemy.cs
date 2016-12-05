@@ -21,7 +21,6 @@ public class BasicEnemy : MonoBehaviour {
 	private NavMeshAgent navAgent;
 	[SerializeField]private EnemyBehaviour enemyBehaviour;
 	[SerializeField]private GameObject FoVObject;
-	private Vector3 FoVScale;
 	private Transform pivot, player;
 
 	public bool ActivelyDampened{
@@ -62,7 +61,6 @@ public class BasicEnemy : MonoBehaviour {
 		startPos = transform.position;
 		startRot = transform.rotation.eulerAngles;
 		navAgent = GetComponent<NavMeshAgent>();
-		FoVScale = FoVObject.transform.localScale;
 		pivot = transform.parent;
 	}
 
@@ -71,15 +69,14 @@ public class BasicEnemy : MonoBehaviour {
 		if(enemyBehaviour != EnemyBehaviour.KnockedOut)
 		{
 			if(!activelyDampened)
-				distToSeePlayer = playerVis.PlayerVis / 10;
+				distToSeePlayer = Mathf.Lerp(distToSeePlayer, playerVis.PlayerVis / 10, Time.deltaTime * 50);
 			else
 			{
-				distToSeePlayer = playerVis.PlayerVis / 100;
+				distToSeePlayer = Mathf.Lerp(distToSeePlayer, playerVis.PlayerVis / 100, Time.deltaTime * 50);
 			}
 			if(Time.timeScale > .1)
 			{
-				Vector3 newFoVScale = Vector3.MoveTowards(FoVObject.transform.localScale, FoVScale * distToSeePlayer, Time.deltaTime*10);
-				FoVObject.transform.localScale = newFoVScale;
+				FoVObject.transform.localScale = Vector3.one*distToSeePlayer;
 				Debug.Log(FoVObject);
 			}
 			
@@ -186,6 +183,7 @@ public class BasicEnemy : MonoBehaviour {
 	{
 		alertImage.sprite = searchSprite;
 		alertImage.enabled = true;
+		navAgent.Resume ();
 		if(timeSearched < searchTime)
 		{
 			timeSearched += Time.deltaTime;
@@ -272,6 +270,7 @@ public class BasicEnemy : MonoBehaviour {
 	{
 		if(enemyBehaviour != EnemyBehaviour.KnockedOut)
 		{
+			navAgent.Resume ();
 			lastPlayerPos = player.position;
 			enemyBehaviour = EnemyBehaviour.OnPursuit;
 		}
