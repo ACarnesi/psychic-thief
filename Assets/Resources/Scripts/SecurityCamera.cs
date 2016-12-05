@@ -14,6 +14,7 @@ public class SecurityCamera : MonoBehaviour {
 	private GameObject FoVObject;
 	private Vector3 FoVScale;
 	private PlayerVisibility playerVis; 
+	private Transform player;
 
 
 	void Start()
@@ -24,6 +25,7 @@ public class SecurityCamera : MonoBehaviour {
 		transform.rotation = startRot;
 		StartCoroutine("RotationCycle");
 		playerVis = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerVisibility>();
+		player = GameObject.FindGameObjectWithTag ("Player").transform.GetChild (0);
 		FoVObject = GameObject.FindGameObjectWithTag("FoV");
 		FoVScale = FoVObject.transform.localScale;
 	}
@@ -66,11 +68,11 @@ public class SecurityCamera : MonoBehaviour {
 			if(!float.IsNaN(newFoVScale.x))
 				FoVObject.transform.localScale = newFoVScale;
 		}
-		float playerDist = Vector3.Distance(playerVis.transform.position, transform.position);
+		float playerDist = Vector3.Distance(player.position, transform.position);
 		//Check for player
 		if(playerDist < distToSeePlayer)
 		{
-			Vector3 targetDir = playerVis.transform.position - transform.position;
+			Vector3 targetDir = player.position - transform.position;
 			float angle = Vector3.Angle(transform.forward, targetDir);
 			if(angle < fieldOfView * .5f)
 			{

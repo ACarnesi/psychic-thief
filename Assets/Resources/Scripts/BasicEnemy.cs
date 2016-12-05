@@ -22,7 +22,7 @@ public class BasicEnemy : MonoBehaviour {
 	[SerializeField]private EnemyBehaviour enemyBehaviour;
 	[SerializeField]private GameObject FoVObject;
 	private Vector3 FoVScale;
-	private Transform pivot;
+	private Transform pivot, player;
 
 	public bool ActivelyDampened{
 		get{
@@ -53,6 +53,7 @@ public class BasicEnemy : MonoBehaviour {
 		rend = GetComponent<Renderer>();
 		rend.material.color = Color.red;
 		playerVis = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerVisibility>();
+		player = GameObject.FindGameObjectWithTag ("Player").transform.GetChild (0);
 		patrolIndex = 0;
 		searchDir = Vector3.zero;
 		timeSearched = 0;
@@ -82,11 +83,11 @@ public class BasicEnemy : MonoBehaviour {
 				Debug.Log(FoVObject);
 			}
 			
-			float playerDist = Vector3.Distance(playerVis.transform.position, transform.position);
+			float playerDist = Vector3.Distance(player.position, transform.position);
 			//Check for player
 			if(playerDist < distToSeePlayer)
 			{
-				Vector3 targetDir = playerVis.transform.position - transform.position;
+				Vector3 targetDir = player.position - transform.position;
 				float angle = Vector3.Angle(transform.forward, targetDir);
 				if(angle < fieldOfView * .5f)
 				{
@@ -97,7 +98,7 @@ public class BasicEnemy : MonoBehaviour {
 						if(hitInfo.transform.tag == "Player")
 						{
 							timeChased = 0;
-							lastPlayerPos = playerVis.transform.position;
+							lastPlayerPos = player.position;
 							enemyBehaviour = EnemyBehaviour.OnPursuit;
 						}
 					}
@@ -226,8 +227,8 @@ public class BasicEnemy : MonoBehaviour {
 		if(timeChased < chaseTime)
 		{
 			timeChased += Time.deltaTime;
-			navAgent.SetDestination(playerVis.transform.position);
-			lastPlayerPos = playerVis.transform.position;
+			navAgent.SetDestination(player.position);
+			lastPlayerPos = player.position;
 		}
 		else
 		{
@@ -271,7 +272,7 @@ public class BasicEnemy : MonoBehaviour {
 	{
 		if(enemyBehaviour != EnemyBehaviour.KnockedOut)
 		{
-			lastPlayerPos = playerVis.transform.position;
+			lastPlayerPos = player.position;
 			enemyBehaviour = EnemyBehaviour.OnPursuit;
 		}
 	}

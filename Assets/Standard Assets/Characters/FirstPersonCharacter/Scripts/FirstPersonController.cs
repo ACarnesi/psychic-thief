@@ -52,7 +52,6 @@ namespace UnityStandardAssets.Characters.FirstPerson
 		private float speedMod;
 		private MoveState playerMoveState;
 		private bool changingMoveState;
-		private Transform pivot;
 
 		public MoveState PlayerMoveState
 		{
@@ -127,7 +126,6 @@ namespace UnityStandardAssets.Characters.FirstPerson
             m_Jumping = false;
             m_AudioSource = GetComponent<AudioSource>();
 			m_MouseLook.Init(transform , m_Camera.transform);
-			pivot = transform.parent;
         }
 
 
@@ -160,9 +158,9 @@ namespace UnityStandardAssets.Characters.FirstPerson
 		IEnumerator AdjustMoveState(float height)
 		{
 			changingMoveState = true;
-			while(pivot.localScale.y != height)
+			while(transform.localScale.y != height)
 			{
-				Vector3 newHeight = Vector3.MoveTowards(pivot.localScale, new Vector3 (1, height, 1), Time.deltaTime);
+				Vector3 newHeight = Vector3.MoveTowards(transform.localScale, new Vector3 (1, height, 1), Time.deltaTime);
 //				if(newHeight.y < m_CharacterController.radius)
 //				{
 //					float positionDelta = (pivot.localScale.y - newHeight.y)/2;
@@ -170,7 +168,7 @@ namespace UnityStandardAssets.Characters.FirstPerson
 //					pivot.position += Vector3.up * positionDelta;
 //				}
 //				else
-					pivot.localScale = newHeight;
+					transform.localScale = newHeight;
 				yield return null;
 			}
 			changingMoveState = false;
@@ -208,7 +206,10 @@ namespace UnityStandardAssets.Characters.FirstPerson
 
                 if (m_Jump)
                 {
-                    m_MoveDir.y = m_JumpSpeed;
+					if (PlayerMoveState == MoveState.Crouched)
+						m_MoveDir.y = m_JumpSpeed * .75f;
+					else
+						m_MoveDir.y = m_JumpSpeed;
                     PlayJumpSound();
                     m_Jump = false;
                     m_Jumping = true;
@@ -307,9 +308,10 @@ namespace UnityStandardAssets.Characters.FirstPerson
             // keep track of the player's movement state
 			if(Input.GetKey(KeyCode.LeftShift))
 			{
-				PlayerMoveState = MoveState.Running;
+				if(!Physics.Raycast(new Vector3(transform.position.x, transform.position.y + 1f, transform.position.z), transform.up, 1.5f))
+					PlayerMoveState = MoveState.Running;
 			}
-			else if(Input.GetKeyUp(KeyCode.LeftShift))
+			else if(Input.GetKeyUp(KeyCode.LeftShift) && !Physics.Raycast(new Vector3(transform.position.x, transform.position.y + 1f, transform.position.z), transform.up, 1.5f))
 				PlayerMoveState = MoveState.Walking;
 //			else if(Input.GetKey(KeyCode.C))
 //			{
@@ -322,10 +324,10 @@ namespace UnityStandardAssets.Characters.FirstPerson
 			{
 //				if(crouchToProne > 0)
 //				{
-					if (PlayerMoveState == MoveState.Walking)
-						PlayerMoveState = MoveState.Crouched;
-					else
-						PlayerMoveState = MoveState.Walking;
+				if (PlayerMoveState == MoveState.Walking)
+					PlayerMoveState = MoveState.Crouched;
+				else if(!Physics.Raycast(new Vector3(transform.position.x, transform.position.y + 1f, transform.position.z), transform.up, 1.5f))
+					PlayerMoveState = MoveState.Walking;
 //				}
 //				crouchToProne = crouchToProneTime;
 			}

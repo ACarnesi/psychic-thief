@@ -4,7 +4,7 @@ using System.Collections;
 public class GUIManager : MonoBehaviour {
 
 	public Slider visibilitySlider; 
-	public Image sliderFill;
+	public Image sliderFill, selectedAbility;
 	private float thisShade;
 
 	PlayerVisibility playerVis;
@@ -41,5 +41,10 @@ public class GUIManager : MonoBehaviour {
 				visibilitySlider.value = thisShade;
 			}
 		}
+	}
+
+	public void UpdateSelectedAbility(Image image)
+	{
+		selectedAbility = image;
 	}
 }
