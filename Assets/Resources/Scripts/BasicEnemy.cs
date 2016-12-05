@@ -21,7 +21,7 @@ public class BasicEnemy : MonoBehaviour {
 	private NavMeshAgent navAgent;
 	[SerializeField]private EnemyBehaviour enemyBehaviour;
 	[SerializeField]private GameObject FoVObject;
-	private Transform pivot, player;
+	private Transform player;
 
 	public bool ActivelyDampened{
 		get{
@@ -61,55 +61,55 @@ public class BasicEnemy : MonoBehaviour {
 		startPos = transform.position;
 		startRot = transform.rotation.eulerAngles;
 		navAgent = GetComponent<NavMeshAgent>();
-		pivot = transform.parent;
 	}
 
 	void Update()
 	{
-		if(enemyBehaviour != EnemyBehaviour.KnockedOut)
+		if(Time.timeScale == 1)
 		{
-			if(!activelyDampened)
-				distToSeePlayer = Mathf.Lerp(distToSeePlayer, playerVis.PlayerVis / 10, Time.deltaTime * 50);
-			else
+			if(enemyBehaviour != EnemyBehaviour.KnockedOut)
 			{
-				distToSeePlayer = Mathf.Lerp(distToSeePlayer, playerVis.PlayerVis / 100, Time.deltaTime * 50);
-			}
-			if(Time.timeScale > .1)
-			{
-				FoVObject.transform.localScale = Vector3.one*distToSeePlayer;
-				Debug.Log(FoVObject);
-			}
-			
-			float playerDist = Vector3.Distance(player.position, transform.position);
-			//Check for player
-			if(playerDist < distToSeePlayer)
-			{
-				Vector3 targetDir = player.position - transform.position;
-				float angle = Vector3.Angle(transform.forward, targetDir);
-				if(angle < fieldOfView * .5f)
+				if(!activelyDampened)
+					distToSeePlayer = Mathf.Lerp(distToSeePlayer, playerVis.PlayerVis / 10, Time.deltaTime * 50);
+				else
 				{
-					Debug.Log (angle);
-					RaycastHit hitInfo;
-					if(Physics.Raycast(transform.position, targetDir, out hitInfo))
+					distToSeePlayer = Mathf.Lerp(distToSeePlayer, playerVis.PlayerVis / 100, Time.deltaTime * 50);
+				}
+				if(Time.timeScale > .1)
+				{
+					FoVObject.transform.localScale = Vector3.one*distToSeePlayer;
+				}
+				
+				float playerDist = Vector3.Distance(player.position, transform.position);
+				//Check for player
+				if(playerDist < distToSeePlayer)
+				{
+					Vector3 targetDir = player.position - transform.position;
+					float angle = Vector3.Angle(transform.forward, targetDir);
+					if(angle < fieldOfView * .5f)
 					{
-						if(hitInfo.transform.tag == "Player")
+						RaycastHit hitInfo;
+						if(Physics.Raycast(transform.position, targetDir, out hitInfo))
 						{
-							timeChased = 0;
-							lastPlayerPos = player.position;
-							enemyBehaviour = EnemyBehaviour.OnPursuit;
+							if(hitInfo.transform.tag == "Player")
+							{
+								timeChased = 0;
+								lastPlayerPos = player.position;
+								enemyBehaviour = EnemyBehaviour.OnPursuit;
+							}
 						}
 					}
 				}
+				
+				if(enemyBehaviour == EnemyBehaviour.OnDuty)
+					OnDuty();
+				
+				else if(enemyBehaviour == EnemyBehaviour.OnSearch)
+					OnSearch();
+				
+				else if(enemyBehaviour == EnemyBehaviour.OnPursuit)
+					OnPursuit();
 			}
-			
-			if(enemyBehaviour == EnemyBehaviour.OnDuty)
-				OnDuty();
-			
-			else if(enemyBehaviour == EnemyBehaviour.OnSearch)
-				OnSearch();
-			
-			else if(enemyBehaviour == EnemyBehaviour.OnPursuit)
-				OnPursuit();
 		}
 	}
 
@@ -119,7 +119,7 @@ public class BasicEnemy : MonoBehaviour {
 		{
 			if (col.collider.tag == "Player")
 			{
-				UnityEngine.SceneManagement.SceneManager.LoadScene("StartMenu");
+				UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
 			}
 		}
 	}

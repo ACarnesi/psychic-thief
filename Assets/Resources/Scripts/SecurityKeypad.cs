@@ -98,6 +98,16 @@ public class SecurityKeypad : MonoBehaviour {
 				ioText.text = idInput;
 			}
 
+			else if(Input.GetKeyDown(KeyCode.Backspace))
+			{
+				if(numInputs > 0)
+				{
+					idInput = idInput.Remove(numInputs-1);
+					ioText.text = idInput;
+					numInputs--;
+				}
+			}
+
 			if(numInputs == lockID.Length)
 			{
 				if(idInput == lockID)
@@ -138,6 +148,7 @@ public class SecurityKeypad : MonoBehaviour {
 			mainCamera.enabled = true;
 			keypadCamera.enabled = false;
 			inUse = false;
+			NotificationCenter.Default.PostNotification("ExitMenu");
 			door.CycleOpenState ();
 		}
 

@@ -17,56 +17,63 @@ public class PlayerInventory : MonoBehaviour {
 
 	void Update()
 	{
-		Ray r = new Ray(cam.transform.position, cam.transform.forward*100);
-		RaycastHit hitInfo;
-		Physics.Raycast (cam.transform.position, cam.transform.forward, out hitInfo, 2, playerLayer);
-		if(hitInfo.collider != null)
+		if(Time.timeScale == 1f)
 		{
-			if (hitInfo.collider.tag == "Item" || hitInfo.collider.tag == "DoorLock" || hitInfo.collider.tag == "SecurityKeypad")
+			RaycastHit hitInfo;
+			Physics.Raycast (cam.transform.position, cam.transform.forward, out hitInfo, 2, playerLayer);
+			if(hitInfo.collider != null)
 			{
-				if(lastObjectHit != null)
+				if (hitInfo.collider.tag == "Item" || hitInfo.collider.tag == "DoorLock" || hitInfo.collider.tag == "SecurityKeypad" || hitInfo.collider.tag == "DataPad")
 				{
-					if(lastObjectHit != hitInfo.collider.gameObject)
+					if(lastObjectHit != null)
+					{
+						if(lastObjectHit != hitInfo.collider.gameObject)
+						{
+							hitInfo.collider.gameObject.GetComponent<Renderer> ().material.shader = Shader.Find ("Self-Illumin/Bumped Diffuse");
+							lastObjectHit.GetComponent<Renderer> ().material.shader = Shader.Find ("Standard");
+							lastObjectHit = hitInfo.collider.gameObject;
+						}
+					}
+					else
 					{
 						hitInfo.collider.gameObject.GetComponent<Renderer> ().material.shader = Shader.Find ("Self-Illumin/Bumped Diffuse");
-						lastObjectHit.GetComponent<Renderer> ().material.shader = Shader.Find ("Standard");
 						lastObjectHit = hitInfo.collider.gameObject;
 					}
 				}
-				else
+				
+				if(Input.GetKeyDown(KeyCode.E))
 				{
-					hitInfo.collider.gameObject.GetComponent<Renderer> ().material.shader = Shader.Find ("Self-Illumin/Bumped Diffuse");
-					lastObjectHit = hitInfo.collider.gameObject;
+					if(hitInfo.collider.tag == "Item")
+					{
+						AddItem(hitInfo.collider.GetComponent<Item>());
+					}
+					else if(hitInfo.collider.tag == "DoorLock")
+					{
+						DoorLock dL = hitInfo.collider.GetComponent<DoorLock>();
+						dL.Interact(SearchInventory(dL.LockID));
+					}
+					else if(hitInfo.collider.tag == "SecurityKeypad")
+					{
+						SecurityKeypad sK = hitInfo.collider.GetComponent<SecurityKeypad> ();
+						NotificationCenter.Default.PostNotification("OpenMenu");
+						sK.Interact ();
+					}
+					if(hitInfo.collider.tag == "DataPad")
+					{
+						DataPad dP = hitInfo.collider.GetComponent<DataPad>();
+						dP.Interact();
+					}
 				}
 			}
-
-			if(Input.GetKeyDown(KeyCode.E))
+			else
 			{
-				if(hitInfo.collider.tag == "Item")
+				if(lastObjectHit != null)
 				{
-					AddItem(hitInfo.collider.GetComponent<Item>());
-				}
-				else if(hitInfo.collider.tag == "DoorLock")
-				{
-					DoorLock dL = hitInfo.collider.GetComponent<DoorLock>();
-					dL.Interact(SearchInventory(dL.LockID));
-				}
-				else if(hitInfo.collider.tag == "SecurityKeypad")
-				{
-					SecurityKeypad sK = hitInfo.collider.GetComponent<SecurityKeypad> ();
-					sK.Interact ();
+					lastObjectHit.GetComponent<Renderer> ().material.shader = Shader.Find ("Standard");
+					lastObjectHit = null;
 				}
 			}
 		}
-		else
-		{
-			if(lastObjectHit != null)
-			{
-				lastObjectHit.GetComponent<Renderer> ().material.shader = Shader.Find ("Standard");
-				lastObjectHit = null;
-			}
-		}
-
 	}
 
 	public void AddItem(Item i)

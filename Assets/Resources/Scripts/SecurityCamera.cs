@@ -32,7 +32,8 @@ public class SecurityCamera : MonoBehaviour {
 
 	void Update()
 	{
-		CheckForPlayer();
+		if(Time.timeScale == 1f)
+			CheckForPlayer();
 	}
 
 	IEnumerator RotationCycle()

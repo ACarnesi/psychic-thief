@@ -1,35 +1,41 @@
 ﻿using UnityEngine;
 using System.Collections;
+using UnityEngine.SceneManagement;
 
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
 
 public class MainMenu : MonoBehaviour {
+	
 
 	void Start()
 	{
+		this.gameObject.SetActive(false);
+		NotificationCenter.Default.AddObserver("ExitMenu", CloseMainMenu);
 		NotificationCenter.Default.AddObserver("OpenMainMenu", OpenMainMenu);
-		NotificationCenter.Default.AddObserver("OpenStartMenu", OpenStartMenu);
-		NotificationCenter.Default.AddObserver("OpenOptionsMenu", OpenStartMenu);
-		NotificationCenter.Default.AddObserver("OpenCreditsMenu", OpenStartMenu);
+	}
+
+	public void OpenMainMenu(object o)
+	{
+		Time.timeScale = 0f;
+		this.gameObject.SetActive(true);
+	}
+
+	public void CloseMainMenu(object o)
+	{
+		Time.timeScale = 1f;
 		this.gameObject.SetActive(false);
 	}
 
-	//These call corresponding methods in respective Keys to what button was clicked.
-	public void StartMenuClick()
+	public void ResumeClick()
 	{
-		NotificationCenter.Default.PostNotification("OpenStartMenu");	
+		NotificationCenter.Default.PostNotification("ExitMenu");
 	}
 
-	public void OptionsMenuClick()
+	public void RestartClick()
 	{
-		NotificationCenter.Default.PostNotification("OpenOptionsMenu");	
-	}
-
-	public void CreditsMenuClick()
-	{
-		NotificationCenter.Default.PostNotification("OpenCreditsMenu");	
+		SceneManager.LoadScene(SceneManager.GetActiveScene().name);
 	}
 
 	public void ExitClick()
@@ -40,27 +46,10 @@ public class MainMenu : MonoBehaviour {
 		Application.Quit();
 		#endif
 	}
-
-	#region Observer Methods
-	public void OpenMainMenu(object o)
+		
+	void OnDestroy()
 	{
-		this.gameObject.SetActive(true);
+		NotificationCenter.Default.RemoveAllObservers();
 	}
-
-	public void OpenStartMenu(object o)
-	{
-		this.gameObject.SetActive(false);
-	}
-
-	public void OpenOptionsMenu(object o)
-	{
-		this.gameObject.SetActive(false);
-	}
-
-	public void OpenCreditsMenu(object o)
-	{
-		this.gameObject.SetActive(false);
-	}
-	#endregion
 }
 

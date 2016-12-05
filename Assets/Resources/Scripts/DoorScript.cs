@@ -8,28 +8,31 @@ public class DoorScript : MonoBehaviour {
 
 	void Update()
 	{
-		if(closing)
+		if(Time.timeScale == 1f)
 		{
-			if(transform.position != closedPos)
+			if(closing)
 			{
-				transform.position = Vector3.MoveTowards(transform.position, closedPos, Time.deltaTime * speed);
+				if(transform.position != closedPos)
+				{
+					transform.position = Vector3.MoveTowards(transform.position, closedPos, Time.deltaTime * speed);
+				}
+				else
+				{
+					isOpen = false;
+					closing = false;
+				}
 			}
-			else
+			else if(opening)
 			{
-				isOpen = false;
-				closing = false;
-			}
-		}
-		else if(opening)
-		{
-			if(transform.position != openPos)
-			{
-				transform.position = Vector3.MoveTowards(transform.position, openPos, Time.deltaTime * speed);
-			}
-			else
-			{
-				isOpen = true;
-				opening = false;
+				if(transform.position != openPos)
+				{
+					transform.position = Vector3.MoveTowards(transform.position, openPos, Time.deltaTime * speed);
+				}
+				else
+				{
+					isOpen = true;
+					opening = false;
+				}
 			}
 		}
 	}

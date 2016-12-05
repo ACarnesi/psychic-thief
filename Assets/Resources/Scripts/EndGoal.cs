@@ -7,7 +7,7 @@ public class EndGoal : MonoBehaviour {
 	// Restarts the Level upon trigger
 	void OnTriggerEnter(Collider col){
 		if(col.tag == "Player"){
-			SceneManager.LoadScene("StartMenu");
+			SceneManager.LoadScene(SceneManager.GetActiveScene().name);
 		}
 	}
 }

@@ -37,7 +37,7 @@ public class PsychicPowers : MonoBehaviour {
 		gui = GameObject.FindGameObjectWithTag ("GUI").GetComponent<GUIManager> ();
 		visionSight = false;
 		selectedPower = 1;
-		gui.UpdateSelectedAbility (activePreceptImage);
+		gui.UpdateSelectedAbility (activePreceptImage, "Perception Dampening");
 		foreach(GameObject r in GameObject.FindGameObjectsWithTag ("FoV"))
 		{
 			Renderer rend = r.GetComponent<Renderer>();
@@ -49,8 +49,11 @@ public class PsychicPowers : MonoBehaviour {
 
 	void Update()
 	{
-		GetInput ();
-		ManageEndurance ();
+		if(Time.timeScale == 1f)
+		{
+			GetInput ();
+			ManageEndurance ();
+		}
 	}
 
 	void GetInput()
@@ -75,12 +78,12 @@ public class PsychicPowers : MonoBehaviour {
 		if(Input.GetKey(KeyCode.Alpha1))
 		{
 			selectedPower = 1;
-			gui.UpdateSelectedAbility (activePreceptImage);
+			gui.UpdateSelectedAbility (activePreceptImage, "Perception Dampening");
 		}
 		else if(Input.GetKey(KeyCode.Alpha2))
 		{
 			selectedPower = 2;
-			gui.UpdateSelectedAbility (hallucinateImage);
+			gui.UpdateSelectedAbility (hallucinateImage, "Hallucinate");
 		}
 
 		if(overloadTime <= 0)

@@ -12,10 +12,10 @@ public class AttackAnim : MonoBehaviour {
 
 	public void CheckForHit()
 	{
+		Ray r = new Ray(Camera.main.transform.position, Camera.main.transform.forward);
 		RaycastHit hitInfo;
-		if(Physics.SphereCast(blackJack.transform.position, .5f, blackJack.transform.forward, out hitInfo, .5f))
+		if(Physics.Raycast(r, out hitInfo, 2f))
 		{
-			Debug.Log(hitInfo.collider.gameObject);
 			if(hitInfo.collider.tag == "Enemy")
 			{
 				BasicEnemy bS = hitInfo.collider.GetComponent<BasicEnemy>();
